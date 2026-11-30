@@ -142,7 +142,7 @@
       reset(); busy = true; progress("Lese Beleg", -1);
       var parser = o.kind === "vertrag" ? "regeln.js" : "bon.js";
       Promise.all([loadScript(OCR + parser), loadScript(OCR + "scan.js")]).then(function () { return window.THScan.read(f, progress, o.kind); }).then(function (r) {
-        var blob = pdf ? f : (r.saveBlob || f), name = f.name || (pdf ? "Beleg.pdf" : "Beleg.jpg");
+        var blob = pdf ? new Blob([f], { type: "application/pdf" }) : (r.saveBlob || new Blob([f], { type: "image/jpeg" })), name = f.name || (pdf ? "Beleg.pdf" : "Beleg.jpg");
         cname.textContent = (pdf ? "PDF: " : "Foto: ") + name + " (" + mb(blob.size) + ")";
         pre.textContent = (r.text || "").trim() || "(kein Text)";
         var F = r.fields, weak = (F.textLen || 0) < 25, found = [];
@@ -182,8 +182,8 @@
     var V = viewer(), m = D.meta(id); if (!m) return;
     D.get(id).then(function (bl) {
       if (!bl) { say("Beleg nicht gefunden."); return; }
-      var u = URL.createObjectURL(bl); V.url = u; V.body.textContent = ""; V.title.textContent = label || m.n; V.v.hidden = false;
-      if (/^image\//.test(bl.type)) { var im = h("img"); im.alt = "Beleg " + (label || ""); im.src = u; V.body.appendChild(im); }
+      var u = URL.createObjectURL(/^image\/(jpeg|png)$/.test(bl.type) ? bl : new Blob([bl], { type: "application/pdf" })); V.url = u; V.body.textContent = ""; V.title.textContent = label || m.n; V.v.hidden = false;
+      if (/^image\/(jpeg|png)$/.test(bl.type)) { var im = h("img"); im.alt = "Beleg " + (label || ""); im.src = u; V.body.appendChild(im); }
       else { var bx = h("div", "pdf"); bx.appendChild(h("b", null, m.n)); bx.appendChild(h("p", null, "PDF, " + mb(bl.size) + ". Öffnet im PDF-Programm deines Geräts.")); var a = h("a", "thd-btn", "PDF öffnen"); a.href = u; a.target = "_blank"; a.rel = "noopener"; bx.appendChild(a); V.body.appendChild(bx); }
       V.sv.onclick = function () { var a = document.createElement("a"); a.href = u; a.download = m.n || "Beleg"; document.body.appendChild(a); a.click(); a.remove(); };
       V.rm.onclick = function () {   /* eigene Nachfrage statt confirm() */
