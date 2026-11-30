@@ -1,0 +1,25 @@
+{
+  "name": "Baby-Budget",
+  "short_name": "Baby-Budget",
+  "description": "Bonus-App zum Tabellenheld Baby-Budget: Erstausstattung abhaken, Kosten und Gespartes sehen. Alle Daten bleiben auf deinem Gerät.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F4FA",
+  "theme_color": "#F6F4FA",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
