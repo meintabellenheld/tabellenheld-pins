@@ -1,0 +1,25 @@
+{
+  "name": "Essensplaner",
+  "short_name": "Essensplaner",
+  "description": "Bonus-App zum Tabellenheld Essensplaner: Woche planen, Einkaufsliste füllt sich selbst. Alle Daten bleiben auf deinem Gerät.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F6EF",
+  "theme_color": "#F4F6EF",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
