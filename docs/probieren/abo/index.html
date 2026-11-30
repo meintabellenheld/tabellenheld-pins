@@ -623,7 +623,7 @@ input.auto, select.auto { border-color: var(--gold); background: var(--hint-bg);
     if (f.size > MAX_IN || (pdf && f.size > MAX_PDF)) { toast(pdf ? "PDF ist zu groß (max. 5 MB)." : "Bild ist zu groß (max. 25 MB)."); return; }
     scanning = true; $("scanRes").hidden = true; clearAuto(); prog("Lese Vertrag", -1);
     loadLibs().then(function () { return VertragScan.read(f, prog); }).then(function (r) {
-      var blob = pdf ? f : (r.saveBlob || f), F = r.fields, found = [], miss = [];
+      var blob = pdf ? new Blob([f], { type: "application/pdf" }) : (r.saveBlob || new Blob([f], { type: "image/jpeg" })), F = r.fields, found = [], miss = [];
       scanDraft = { blob: blob, name: f.name || (pdf ? "Vertrag.pdf" : "Vertrag.jpg") };
       resetForm(); scanDraft = { blob: blob, name: f.name || (pdf ? "Vertrag.pdf" : "Vertrag.jpg") };
       if (F.anbieter) { setF("cN", F.anbieter.v.slice(0, 40), F.anbieter.q); found.push("Anbieter"); } else miss.push("Anbieter");
@@ -693,8 +693,8 @@ input.auto, select.auto { border-color: var(--gold); background: var(--hint-bg);
   function showDoc(x) {
     var v = $("viewer"), body = $("viewBody"), m = DOCS.meta(x.f); if (!m) return;
     DOCS.get(x.f).then(function (bl) { if (!bl) { toast("Vertrag nicht gefunden."); return; }
-      var u = URL.createObjectURL(bl); body.innerHTML = ""; v.hidden = false; v.setAttribute("data-url", u); $("viewTitle").textContent = x.n;
-      if (/^image\//.test(bl.type)) { var im = h("img"); im.alt = "Vertrag " + x.n; im.src = u; body.appendChild(im); }
+      var u = URL.createObjectURL(/^image\/(jpeg|png)$/.test(bl.type) ? bl : new Blob([bl], { type: "application/pdf" })); body.innerHTML = ""; v.hidden = false; v.setAttribute("data-url", u); $("viewTitle").textContent = x.n;
+      if (/^image\/(jpeg|png)$/.test(bl.type)) { var im = h("img"); im.alt = "Vertrag " + x.n; im.src = u; body.appendChild(im); }
       else { var bx = h("div", "pdfBox"); bx.appendChild(h("b", null, m.n)); bx.appendChild(h("p", null, "PDF, " + mb(bl.size) + ". Öffnet im PDF-Programm deines Geräts."));
         var a = h("a", "btn", "PDF öffnen"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.style.textAlign = "center"; a.style.textDecoration = "none"; bx.appendChild(a); body.appendChild(bx); }
       $("viewSave").onclick = function () { var a = document.createElement("a"); a.href = u; a.download = m.n || "Vertrag"; document.body.appendChild(a); a.click(); a.remove(); };
