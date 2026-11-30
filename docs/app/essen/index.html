@@ -113,7 +113,7 @@ nav.tabs .in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 li.on .what span, li.on .amt { color: var(--muted); text-decoration: line-through; }
 textarea { font: inherit; font-size: 15px; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; min-height: 120px; background: var(--soft); color: var(--ink); resize: vertical; }
 .cart { display: flex; align-items: center; gap: 14px; }
-.cart svg { width: 76px; height: 64px; flex: none; overflow: visible; }
+.cart svg { width: 104px; height: 88px; flex: none; overflow: visible; }
 .cart .big { font-family: var(--display); font-weight: 700; font-size: 30px; color: var(--accent); line-height: 1.05; }
 
 
@@ -143,7 +143,7 @@ textarea { font: inherit; font-size: 15px; border: 1.5px solid var(--line); bord
   </section>
   <section class="view" id="v-einkauf" aria-label="Einkauf">
     <header class="top"><div><h1>Einkaufsliste</h1><p class="sub" id="eSub">Füllt sich aus der Woche. Antippen, wenn es im Korb liegt.</p></div></header>
-    <div class="card cart"><svg id="cartSvg" viewBox="0 0 76 64" aria-hidden="true"></svg><div><div class="big" id="eCnt">–</div><p class="sub" id="eCost"></p></div></div>
+    <div class="card cart"><svg id="cartSvg" viewBox="0 4 76 60" aria-hidden="true"></svg><div><div class="big" id="eCnt">–</div><p class="sub" id="eCost"></p></div></div>
     <div class="progress"><i id="eBar"></i></div>
     <div class="card" id="listBox"></div>
     <form class="card" id="xForm" autocomplete="off"><div class="row">
@@ -366,11 +366,14 @@ textarea { font: inherit; font-size: 15px; border: 1.5px solid var(--line); bord
     a.sort(function (x, y) { var d = REG.indexOf(x.r) - REG.indexOf(y.r); return d || x.n.localeCompare(y.n, "de"); });
     return { items: a, cost: cost }; }
   function qty(v) { v = Math.round(v * 100) / 100; return v.toLocaleString("de-DE", { maximumFractionDigits: 2 }); }
-  function cart(p) { var s = $("cartSvg"); while (s.firstChild) s.removeChild(s.firstChild);
+  // Einkaufswagen als Fortschritt (Chef 30.11.): je mehr im Korb, desto voller; bei 100 % türmt es sich über den Rand.
+  var CARTB = [[27,37],[35,37],[43,37],[51,37],[59,37],[25,28.5],[33,28.5],[41,28.5],[49,28.5],[57,28.5],[65,28.5],[31,20],[39,20],[47,20],[55,20],[63,20],[43,12],[51,12]];
+  function cartDraw(s, p) { while (s.firstChild) s.removeChild(s.firstChild);
+    var n = Math.round(p * CARTB.length), cols = ["var(--carrot)", "var(--leaf)", "var(--tomato)", "#F0C446"];
+    for (var i = 0; i < n; i++) el("circle", { cx: CARTB[i][0], cy: CARTB[i][1], r: 4.6, style: "fill:" + cols[i % 4] }, s);
     el("path", { d: "M4 8 L14 8 L22 42 L62 42 L70 16 L17 16", style: "fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round" }, s);
-    var n = Math.round(p * 9), cols = ["var(--carrot)", "var(--leaf)", "var(--tomato)"];
-    for (var i = 0; i < n; i++) { var x = 24 + (i % 4) * 10, y = 34 - Math.floor(i / 4) * 9; el("circle", { cx: x, cy: y, r: 5.2, style: "fill:" + cols[i % 3] }, s); }
     el("circle", { cx: 27, cy: 54, r: 5, style: "fill:var(--ink)" }, s); el("circle", { cx: 57, cy: 54, r: 5, style: "fill:var(--ink)" }, s); }
+  function cart(p) { cartDraw($("cartSvg"), p); }
   var wasFull = false;
   function render() {
     var wk = parseIso(state.week) || monday(todayD()), S = shop(), planned = state.plan.filter(function (x) { return x; }).length;
