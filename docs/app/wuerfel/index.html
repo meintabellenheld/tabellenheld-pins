@@ -392,13 +392,13 @@ nav.tabs .in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     diceBounce(c, out, t0 + .5, MA, .95); diceBounce(c, out, t0 + .535, MB, .8);
   }
   // v3 (07.12.): echte Aufnahmen Kenney Casino Audio (CC0) aus ton/*.mp3: Schütteln, dann Wurf. Synthese oben bleibt als Rückfall.
-  var RAW = {}, DEC = {}, SN = ["shake1", "shake2", "shake3", "throw1", "throw2", "throw3"];
+  var RAW = {}, DEC = {}, SN = ["shake2", "throw3"];
   function decodeAll() { if (!AC) return; SN.forEach(function (n) { var ab = RAW[n]; if (!ab) return; RAW[n] = null;
     try { AC.decodeAudioData(ab, function (b) { DEC[n] = b; }, function () {}); } catch (e) {} }); }
   SN.forEach(function (n) { try { fetch("ton/" + n + ".mp3").then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) { if (b) { RAW[n] = b; decodeAll(); } }).catch(function () {}); } catch (e) {} });
   try { var C0 = window.AudioContext || window.webkitAudioContext; if (C0 && !AC) AC = new C0(); } catch (e) {} // startet stumm, wird beim ersten Tippen geweckt; so sind die Töne schon beim ersten Wurf dekodiert
   function playBuf(c, b, t, v) { var s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = v; s.connect(g); g.connect(c.destination); s.start(t); }
-  function diceSound(c, t0) { var k = 1 + Math.floor(Math.random() * 3), j = 1 + Math.floor(Math.random() * 3), sh = DEC["shake" + k], th = DEC["throw" + j];
+  function diceSound(c, t0) { var sh = DEC.shake2, th = DEC.throw3; // Chef-Wahl 07.12.: Variante 2 (Schütteln 2 + Wurf 3)
     if (sh && th) { playBuf(c, sh, t0, .85); playBuf(c, th, t0 + 1.08, 1); } else diceThrow(c, t0); }
   function clack(vol) { var c = audio(); if (!c) return; diceHit(c, c.destination, c.currentTime + .01, vol, MA, .4); }
   function ding() { var c = audio(); if (!c) return; var t0 = c.currentTime;
@@ -406,7 +406,7 @@ nav.tabs .in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       g.gain.setValueAtTime(.0001, t0 + n[1]); g.gain.exponentialRampToValueAtTime(.18, t0 + n[1] + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + n[1] + .45);
       o.connect(g); g.connect(c.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + .5); }); }
   function sndBtn() { var b = $("snd"); b.textContent = state.sound === false ? "🔇" : "🔊"; b.setAttribute("aria-pressed", state.sound === false ? "false" : "true"); }
-  $("snd").addEventListener("click", function () { state.sound = state.sound === false; save(); sndBtn(); if (state.sound) { var c1 = audio(); if (c1 && DEC.throw1) playBuf(c1, DEC.throw1, c1.currentTime + .02, 1); else clack(.5); } toast(state.sound ? "Würfelton an" : "Würfelton aus"); });
+  $("snd").addEventListener("click", function () { state.sound = state.sound === false; save(); sndBtn(); if (state.sound) { var c1 = audio(); if (c1 && DEC.throw3) playBuf(c1, DEC.throw3, c1.currentTime + .02, 1); else clack(.5); } toast(state.sound ? "Würfelton an" : "Würfelton aus"); });
   var rolling = false, lastBadge = -1;
   function roll() {
     if (rolling) return; if (state.done.length >= 36) { toast("Das Brett ist voll! Unter Erfolge ein neues starten."); return; }
