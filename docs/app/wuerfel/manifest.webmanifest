@@ -1,0 +1,25 @@
+{
+  "name": "Würfel-Spar-Challenge 2027",
+  "short_name": "Würfel",
+  "description": "Bonus-App zur Tabellenheld Würfel-Spar-Challenge 2027: würfeln, Feld sparen, Brett füllen. Alle Daten bleiben auf deinem Gerät.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F6F3",
+  "theme_color": "#F2F6F3",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
