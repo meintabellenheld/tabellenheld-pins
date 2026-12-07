@@ -392,13 +392,13 @@ nav.tabs .in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     diceBounce(c, out, t0 + .5, MA, .95); diceBounce(c, out, t0 + .535, MB, .8);
   }
   // v3 (07.12.): echte Aufnahmen Kenney Casino Audio (CC0) aus ton/*.mp3: Schütteln, dann Wurf. Synthese oben bleibt als Rückfall.
-  var RAW = {}, DEC = {}, SN = ["shake2", "throw3"];
+  var RAW = {}, DEC = {}, SN = ["shake1", "shake2", "shake3", "throw1", "throw2", "throw3"];
   function decodeAll() { if (!AC) return; SN.forEach(function (n) { var ab = RAW[n]; if (!ab) return; RAW[n] = null;
     try { AC.decodeAudioData(ab, function (b) { DEC[n] = b; }, function () {}); } catch (e) {} }); }
   SN.forEach(function (n) { try { fetch("ton/" + n + ".mp3").then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) { if (b) { RAW[n] = b; decodeAll(); } }).catch(function () {}); } catch (e) {} });
   try { var C0 = window.AudioContext || window.webkitAudioContext; if (C0 && !AC) AC = new C0(); } catch (e) {} // startet stumm, wird beim ersten Tippen geweckt; so sind die Töne schon beim ersten Wurf dekodiert
   function playBuf(c, b, t, v) { var s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = v; s.connect(g); g.connect(c.destination); s.start(t); }
-  function diceSound(c, t0) { var sh = DEC.shake2, th = DEC.throw3; // Chef-Wahl 07.12.: Variante 2 (Schütteln 2 + Wurf 3)
+  function diceSound(c, t0) { var k = 1 + Math.floor(Math.random() * 3), j = 1 + Math.floor(Math.random() * 3), sh = DEC["shake" + k], th = DEC["throw" + j]; // Chef 07.12.: Abwechslung gut, zufällig mischen
     if (sh && th) { playBuf(c, sh, t0, .85); playBuf(c, th, t0 + 1.08, 1); } else diceThrow(c, t0); }
   function clack(vol) { var c = audio(); if (!c) return; diceHit(c, c.destination, c.currentTime + .01, vol, MA, .4); }
   function ding() { var c = audio(); if (!c) return; var t0 = c.currentTime;
