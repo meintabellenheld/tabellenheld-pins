@@ -96,6 +96,8 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
 .table { background: linear-gradient(160deg, var(--felt), var(--felt2)); color: #fff; border-radius: 22px; padding: 22px 16px 18px; text-align: center; box-shadow: var(--shadow); }
 .dice { display: flex; justify-content: center; gap: 26px; height: 112px; align-items: center; }
 .die { width: 96px; height: 96px; filter: drop-shadow(0 10px 12px rgba(0,0,0,.25)); transition: transform .35s cubic-bezier(.2,.9,.3,1.3); }
+.snd { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 20px; cursor: pointer; }
+.snd[aria-pressed="false"] { opacity: .55; }
 .die.roll { animation: tumble .16s linear infinite; }
 @keyframes tumble { 0% { transform: translateY(-6px) rotate(-14deg); } 50% { transform: translateY(4px) rotate(10deg); } 100% { transform: translateY(-6px) rotate(-14deg); } }
 .res small { display: block; font-size: 14px; opacity: .85; margin-top: 10px; }
@@ -137,7 +139,7 @@ nav.tabs .in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 <div class="wrap">
 
   <section class="view on" id="v-wuerfeln" aria-label="Würfeln">
-    <header class="top"><div><h1>Würfel-Spar-Challenge</h1><p class="sub" id="sSub">Level Silber</p></div></header>
+    <header class="top"><div><h1>Würfel-Spar-Challenge</h1><p class="sub" id="sSub">Level Silber</p></div><button type="button" class="snd" id="snd" aria-label="Würfelton an oder aus" aria-pressed="true"></button></header>
     <div class="hint" data-ex hidden><span>Das sind Beispiele zum Ausprobieren.</span><button type="button" data-clear-example>Beispiele löschen</button></div>
     <div class="table">
       <div class="dice"><svg class="die" id="d1" viewBox="0 0 100 100" aria-hidden="true"></svg><svg class="die" id="d2" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
@@ -345,11 +347,11 @@ nav.tabs .in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   var LV = [["bronze", "Bronze", 1], ["silber", "Silber", 2], ["gold", "Gold", 3], ["platin", "Platin", 5], ["eigen", "Eigener", 0]];
   var PIPS = { 1: [[2, 2]], 2: [[1, 1], [3, 3]], 3: [[1, 1], [2, 2], [3, 3]], 4: [[1, 1], [3, 1], [1, 3], [3, 3]], 5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]], 6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]] };
   var EX = [[1, 2], [3, 5], [5, 1], [2, 4], [3, 1], [1, 4], [4, 4], [3, 3], [1, 6], [5, 3], [2, 5], [3, 2], [6, 2], [1, 5], [4, 5], [3, 4], [5, 5], [2, 6], [3, 6], [5, 6]];
-  function blank() { return { v: 1, app: APP, example: false, level: "silber", own: 4, goal: "", done: [], pend: null }; }
+  function blank() { return { v: 1, app: APP, example: false, level: "silber", own: 4, goal: "", done: [], pend: null, sound: true }; }
   function example() { var s = blank(); s.example = true; s.goal = "Sommerurlaub"; var d = new Date(2027, 0, 1);
     s.done = EX.map(function (p, i) { return { z: p[0], s: p[1], d: isoOf(new Date(d.getTime() + i * 10 * 864e5)) }; }); s.pend = { z: 4, s: 2, oz: 4, os: 2 }; return s; }
   function fix(s) { var b = blank(); for (var k in b) if (!(k in s)) s[k] = b[k]; if (!Array.isArray(s.done)) s.done = []; return s; }
-  function clearExample(s) { var b = blank(); b.level = s.level; b.own = s.own; return b; }
+  function clearExample(s) { var b = blank(); b.level = s.level; b.own = s.own; b.sound = s.sound !== false; return b; }
   function factor() { if (state.level === "eigen") return Math.max(1, Math.min(50, Math.round(+state.own || 1))); for (var i = 0; i < LV.length; i++) if (LV[i][0] === state.level) return LV[i][2]; return 1; }
   function val(z, s) { return BASE[z - 1][s - 1] * factor(); }
   function isDone(z, s) { for (var i = 0; i < state.done.length; i++) if (state.done[i].z === z && state.done[i].s === s) return i; return -1; }
@@ -364,23 +366,38 @@ nav.tabs .in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     el("stop", { offset: 0, style: "stop-color:var(--die)" }, g); el("stop", { offset: 1, style: "stop-color:var(--die2)" }, g);
     el("rect", { x: 4, y: 4, width: 92, height: 92, rx: 20, fill: "url(#" + id + "g)", style: "stroke:#D5E2DA;stroke-width:2" }, s);
     (PIPS[n] || []).forEach(function (p) { el("circle", { cx: p[0] * 25, cy: p[1] * 25, r: 8.5, style: "fill:var(--pip)" }, s); }); }
+  // Würfelton (07.12. Chef-Wunsch): per Web Audio erzeugt, keine Tondatei, keine Lizenz. Aus-Schalter oben rechts.
+  var AC = null;
+  function audio() { if (state.sound === false) return null; try { if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); } if (AC.state === "suspended") AC.resume(); } catch (e) { return null; } return AC; }
+  function clack(vol, delay) { var c = audio(); if (!c) return; var t0 = c.currentTime + (delay || 0), len = Math.floor(c.sampleRate * .05);
+    var buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0); for (var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+    var src = c.createBufferSource(); src.buffer = buf; var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800 + Math.random() * 1600; bp.Q.value = 3.5;
+    var g = c.createGain(); g.gain.value = vol; src.connect(bp); bp.connect(g); g.connect(c.destination); src.start(t0);
+    var o = c.createOscillator(), og = c.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(520 + Math.random() * 260, t0); og.gain.setValueAtTime(vol * .5, t0); og.gain.exponentialRampToValueAtTime(.001, t0 + .045);
+    o.connect(og); og.connect(c.destination); o.start(t0); o.stop(t0 + .05); }
+  function ding() { var c = audio(); if (!c) return; var t0 = c.currentTime;
+    [[1318.5, 0], [1760, .09]].forEach(function (n) { var o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = n[0];
+      g.gain.setValueAtTime(.0001, t0 + n[1]); g.gain.exponentialRampToValueAtTime(.18, t0 + n[1] + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + n[1] + .45);
+      o.connect(g); g.connect(c.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + .5); }); }
+  function sndBtn() { var b = $("snd"); b.textContent = state.sound === false ? "🔇" : "🔊"; b.setAttribute("aria-pressed", state.sound === false ? "false" : "true"); }
+  $("snd").addEventListener("click", function () { state.sound = state.sound === false; save(); sndBtn(); if (state.sound) clack(.5); toast(state.sound ? "Würfelton an" : "Würfelton aus"); });
   var rolling = false, lastBadge = -1;
   function roll() {
     if (rolling) return; if (state.done.length >= 36) { toast("Das Brett ist voll! Unter Erfolge ein neues starten."); return; }
-    rolling = true; state.pend = null; var d1 = $("d1"), d2 = $("d2"); renderRes();
+    rolling = true; state.pend = null; var d1 = $("d1"), d2 = $("d2"); renderRes(); audio();
     var a = 1, b = 1, t = 0, steps = reduce ? 1 : 12;
     d1.classList.add("roll"); d2.classList.add("roll");
     (function tick() {
-      a = 1 + Math.floor(Math.random() * 6); b = 1 + Math.floor(Math.random() * 6); drawDie("d1", a); drawDie("d2", b);
+      a = 1 + Math.floor(Math.random() * 6); b = 1 + Math.floor(Math.random() * 6); drawDie("d1", a); drawDie("d2", b); if (t % 2 === 0 || reduce) clack(.22 + Math.random() * .12);
       if (++t < steps) { setTimeout(tick, 70 + t * 6); return; }
-      d1.classList.remove("roll"); d2.classList.remove("roll");
+      d1.classList.remove("roll"); d2.classList.remove("roll"); clack(.6); clack(.45, .07);
       d1.style.transform = "rotate(" + (-10 + Math.random() * 6) + "deg)"; d2.style.transform = "rotate(" + (4 + Math.random() * 6) + "deg)";
       var nf = nextFree(a, b); state.pend = { z: nf[0], s: nf[1], oz: a, os: b }; rolling = false; touch();
       if (navigator.vibrate && !reduce) { try { navigator.vibrate(30); } catch (e) {} }
     })();
   }
   function confirmPend() { var p = state.pend; if (!p) return; if (isDone(p.z, p.s) < 0) state.done.push({ z: p.z, s: p.s, d: isoOf(todayD()) });
-    var v = val(p.z, p.s); state.pend = null; touch(); toast(eur(v, 0) + " gespart. Feld " + p.z + " · " + p.s + " ist gold!"); }
+    var v = val(p.z, p.s); state.pend = null; touch(); ding(); toast(eur(v, 0) + " gespart. Feld " + p.z + " · " + p.s + " ist gold!"); }
   function renderRes() {
     var r = $("res"); r.innerHTML = ""; var p = state.pend, acts = $("acts"); acts.innerHTML = "";
     if (rolling) { r.appendChild(h("small", null, "Die Würfel rollen …")); r.appendChild(h("b", null, " ")); return; }
@@ -426,7 +443,7 @@ nav.tabs .in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     $("sSub").textContent = "Level " + lvName + (state.goal ? " · für " + state.goal : "");
     $("stSaved").textContent = eur(T.saved, 0); $("stGoal").textContent = eur(T.goal, 0); $("stFields").textContent = T.n + " / 36";
     $("sBar").style.width = (T.p * 100) + "%";
-    renderRes(); boardInto($("mini"), true); boardInto($("board"), false);
+    sndBtn(); renderRes(); boardInto($("mini"), true); boardInto($("board"), false);
     $("bSaved").textContent = eur(T.saved, 0) + " gespart"; $("bLeft").textContent = "noch " + eur(T.goal - T.saved, 0);
     var hl = $("hist"); hl.innerHTML = "";
     if (!state.done.length) hl.appendChild(h("p", "empty", "Noch keine Würfe. Los geht's!"));
