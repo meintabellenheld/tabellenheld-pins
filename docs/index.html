@@ -183,7 +183,7 @@ section{scroll-margin-top:20px}
 .apps-band h2{font-size:clamp(28px,3.8vw,44px);line-height:1.08;margin:12px 0 14px}
 .apps-band h2 em{font-style:normal;color:var(--gold)}
 .a-head>p{color:rgba(255,255,255,.82);margin:0 0 26px;max-width:52ch}
-.app-tabs{display:flex;gap:6px;margin:0 0 18px;padding:4px 0}
+.app-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px 4px;margin:0 0 18px;padding:4px 0}
 .app-tab{flex:1 1 0;min-width:0;display:grid;justify-items:center;gap:6px;padding:10px 6px 8px;border:0;border-radius:18px;background:transparent;color:rgba(255,255,255,.75);font:600 13px/1.1 var(--font);cursor:pointer;transition:background .2s,color .2s}
 .app-tab img{width:clamp(42px,11vw,52px);height:clamp(42px,11vw,52px);border-radius:13px;box-shadow:0 6px 16px rgba(0,0,0,.28);transition:transform .2s}
 .app-tab[aria-selected="true"]{background:rgba(255,255,255,.12);color:#fff}
@@ -254,7 +254,7 @@ html:not(.anim) .story{height:auto;padding-top:96px}
 html:not(.anim) .story-stick{position:static;height:auto}
 html:not(.anim) .steps li{display:flex!important}
 .products.six{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.products.six .product h3{font-size:22px}.products.six .product p{font-size:15px}.products.six .product li{font-size:15px}.products.six .price{font-size:28px}.products.six .shot{aspect-ratio:4/3}.products.six .shot img{width:100%;height:100%;object-fit:cover}.tag.neu{background:var(--gold);color:var(--gold-ink)}@media (max-width:1000px){.products.six{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){.products.six{grid-template-columns:1fr}}
-/*welle2*/@media (min-width:1001px){.products.six .product.span3{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.products.six .product.span3 .shot{aspect-ratio:auto;height:100%}.products.six .product.span3 .body{justify-content:center}}@media (max-width:560px){.app-tabs{overflow-x:auto;scrollbar-width:none;margin-left:-4px;margin-right:-4px}.app-tabs::-webkit-scrollbar{display:none}.app-tab{flex:0 0 64px}}
+/*welle2*/@media (min-width:1001px){.products.six .product.span3{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.products.six .product.span3 .shot{aspect-ratio:auto;height:100%}.products.six .product.span3 .body{justify-content:center}}@media (max-width:560px){.app-tabs{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}.app-tabs::-webkit-scrollbar{display:none}.app-tab{padding:8px 2px 6px}}
 
 
 
