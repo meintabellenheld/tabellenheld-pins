@@ -1,7 +1,7 @@
 {
   "name": "Spar-Challenge 2027",
   "short_name": "Sparglas",
-  "description": "Bonus-App zur Tabellenheld Spar-Challenge 2027: 52 Wochen, 100 Umschläge und Sparziele. Alle Daten bleiben auf deinem Gerät.",
+  "description": "Bonus-App zur Tabellenheld Spar-Challenge 2027: 52 Wochen, 365 Tage (1-Cent-Challenge), 100 Umschläge und Sparziele. Alle Daten bleiben auf deinem Gerät.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

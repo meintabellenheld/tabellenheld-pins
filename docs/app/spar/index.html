@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Spar-Challenge 2027</title>
-<meta name="description" content="Bonus-App zur Tabellenheld Spar-Challenge 2027: 52 Wochen, 100 Umschläge und Sparziele. Alle Daten bleiben auf deinem Gerät.">
+<meta name="description" content="Bonus-App zur Tabellenheld Spar-Challenge 2027: 52 Wochen, 365 Tage (1-Cent-Challenge), 100 Umschläge und Sparziele. Alle Daten bleiben auf deinem Gerät.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F2F6F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -125,6 +125,16 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
 .goal small { color: var(--muted); font-size: 12.5px; }
 .goal .row2 { display: flex; gap: 8px; align-items: center; }
 .goal .row2 input { width: 110px; flex: none; padding: 7px 10px; font-size: 15px; }
+nav.tabs .in { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+nav.tabs button { font-size: 10.5px; }
+.grid7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.dy { border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; padding: 5px 1px; cursor: pointer; display: grid; justify-items: center; line-height: 1.1; min-width: 0; }
+.dy small { font-size: 10px; color: var(--muted); font-weight: 600; }
+.dy b { font-family: var(--display); font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+.dy.now { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.dy.done { background: var(--gold); border-color: var(--gold); color: #3b2a07; } .dy.done small { color: #5b4510; }
+.mon { font-family: var(--display); font-weight: 600; font-size: 15px; margin: 12px 0 6px; color: var(--accent); }
+.mon:first-child { margin-top: 0; }
 .mini { font-size: 12.5px; padding: 7px 10px; border-radius: 10px; border: 0; background: var(--soft); cursor: pointer; font-weight: 600; }
 
 
@@ -180,6 +190,27 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
       </div>
       <div class="chips" id="wDir" role="group" aria-label="Richtung"></div>
       <p class="empty" style="text-align:left;margin:0">Klassisch: 1 € in Woche 1, jede Woche 1 € mehr = 1.378 €. Absteigend starten, wenn der Januar knapp ist.</p>
+    </form>
+  </section>
+
+  <section class="view" id="v-tage" aria-label="365 Tage">
+    <header class="top"><div><h1>365 Tage</h1><p class="sub">Jeden Tag 1 Cent mehr. Antippen = gespart.</p></div></header>
+    <div class="stats">
+      <div class="stat"><span>Gespart</span><b id="dSaved">–</b></div>
+      <div class="stat"><span>Ziel</span><b id="dGoal">–</b></div>
+      <div class="stat"><span>Tage</span><b id="dCount">–</b></div>
+    </div>
+    <button class="btn" type="button" id="dUpto">✓ Alle Tage bis heute abhaken</button>
+    <div class="card" id="days"></div>
+    <form class="card" id="dSet" autocomplete="off">
+      <h2>Einstellungen</h2>
+      <div class="row">
+        <div class="field"><label for="dStart">Start</label><input type="date" id="dStart"></div>
+        <div class="field small"><label for="dD1">Tag 1</label><input id="dD1" inputmode="decimal"></div>
+        <div class="field small"><label for="dPlus">Plus/Tag</label><input id="dPlus" inputmode="decimal"></div>
+      </div>
+      <div class="chips" id="dDir" role="group" aria-label="Richtung"></div>
+      <p class="empty" style="text-align:left;margin:0">Klassisch: 1 Cent an Tag 1, jeden Tag 1 Cent mehr = 667,95 € nach 365 Tagen. Mit 2 Cent sind es 1.335,90 €.</p>
     </form>
   </section>
 
@@ -239,8 +270,8 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
       </div>
     </div>
     <div class="card links">
-      <a href="../../index.html#impressum">Impressum <span aria-hidden="true">›</span></a>
-      <a href="../../index.html#datenschutz">Datenschutz <span aria-hidden="true">›</span></a>
+      <a href="../../impressum.html">Impressum <span aria-hidden="true">›</span></a>
+      <a href="../../datenschutz.html">Datenschutz <span aria-hidden="true">›</span></a>
       <a href="../../index.html">Tabellenheld Vorlagen <span aria-hidden="true">›</span></a>
     </div>
     <p class="foot">Bonus zur Tabellenheld Spar-Challenge 2027. Planungshilfe, keine Finanzberatung.</p>
@@ -250,6 +281,7 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
 <nav class="tabs" aria-label="Bereiche"><div class="in" role="tablist">
   <button type="button" role="tab" data-tab="start" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10M8 5v2.5Q5.5 8.5 5.5 11v7.5Q5.5 21 8 21h8q2.5 0 2.5-2.5V11q0-2.5-2.5-3.5V5"/><ellipse cx="12" cy="16" rx="3.2" ry="1.4"/><ellipse cx="12" cy="13.2" rx="3.2" ry="1.4"/></svg>Start</button>
   <button type="button" role="tab" data-tab="wochen" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M16 14h.5M8 17h2M12 17h2"/></svg>52 Wochen</button>
+  <button type="button" role="tab" data-tab="tage" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>365 Tage</button>
   <button type="button" role="tab" data-tab="umschlaege" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>Umschläge</button>
   <button type="button" role="tab" data-tab="ziele" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>Ziele</button>
   <button type="button" role="tab" data-tab="mehr" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mehr</button>
@@ -378,20 +410,24 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
   }
 
 
-  var MODES = [["52", "52 Wochen"], ["100", "100 Umschläge"], ["beide", "Beides"]];
-  function blank() { return { v: 1, app: APP, example: false, mode: "52", start: "2027-01-04", w1: 1, plus: 1, down: false, weeks: [], envVal: 1, env: [], goals: [] }; }
+  var MODES = [["52", "52 Wochen"], ["100", "100 Umschläge"], ["365", "365 Tage"], ["beide", "52 + 100"], ["alle", "Alle drei"]];
+  function blank() { return { v: 1, app: APP, example: false, mode: "52", start: "2027-01-04", w1: 1, plus: 1, down: false, weeks: [], days: [], dStart: "2027-01-01", d1: 0.01, dPlus: 0.01, dDown: false, envVal: 1, env: [], goals: [] }; }
   function example() { var s = blank(); s.example = true; s.mode = "52"; s.start = "2026-06-01"; s.weeks = []; for (var i = 0; i < 26; i++) s.weeks.push(i);
     s.env = [3, 7, 12, 15, 21, 28, 33, 40, 44, 50, 57, 61, 68, 75, 82, 90, 99];
     s.goals = [{ n: "Sommerurlaub", a: 1500, s: 420, d: "2027-07-01" }, { n: "Notgroschen", a: 1000, s: 250, d: "2027-12-31" }]; return s; }
-  function fix(s) { var b = blank(); for (var k in b) if (!(k in s)) s[k] = b[k]; ["weeks", "env", "goals"].forEach(function (k) { if (!Array.isArray(s[k])) s[k] = []; }); return s; }
-  function clearExample(s) { var b = blank(); b.mode = s.mode; b.start = s.start; b.w1 = s.w1; b.plus = s.plus; b.down = s.down; b.envVal = s.envVal; return b; }
+  function fix(s) { var b = blank(); for (var k in b) if (!(k in s)) s[k] = b[k]; ["weeks", "days", "env", "goals"].forEach(function (k) { if (!Array.isArray(s[k])) s[k] = []; }); return s; }
+  function clearExample(s) { var b = blank(); b.mode = s.mode; b.start = s.start; b.w1 = s.w1; b.plus = s.plus; b.down = s.down; b.envVal = s.envVal; b.dStart = s.dStart; b.d1 = s.d1; b.dPlus = s.dPlus; b.dDown = s.dDown; return b; }
+  function dAmt(k) { var a = +state.d1 || 0, p = +state.dPlus || 0; return Math.round((state.dDown ? a + p * (364 - k) : a + p * k) * 100) / 100; }
+  function curDay() { var s = parseIso(state.dStart); if (!s) return -1; var k = Math.round((todayD() - s) / 864e5); return k >= 0 && k < 365 ? k : (k < 0 ? -1 : 365); }
   function wAmt(k) { var w1 = +state.w1 || 0, p = +state.plus || 0; return Math.round((state.down ? w1 + p * (51 - k) : w1 + p * k) * 100) / 100; }
   function totals() {
     var wGoal = 0, wSaved = 0; for (var k = 0; k < 52; k++) { wGoal += wAmt(k); if (state.weeks.indexOf(k) >= 0) wSaved += wAmt(k); }
     var ev = +state.envVal || 0, eGoal = ev * 5050, eSaved = state.env.reduce(function (s, n) { return s + n * ev; }, 0);
-    var use52 = state.mode !== "100", use100 = state.mode !== "52";
-    var goal = (use52 ? wGoal : 0) + (use100 ? eGoal : 0), saved = (use52 ? wSaved : 0) + (use100 ? eSaved : 0);
-    return { wGoal: wGoal, wSaved: wSaved, eGoal: eGoal, eSaved: eSaved, goal: goal, saved: saved, p: goal ? Math.min(saved / goal, 1) : 0 };
+    var dGoal = 0, dSaved = 0; for (var j = 0; j < 365; j++) { var a = dAmt(j); dGoal += a; if (state.days.indexOf(j) >= 0) dSaved += a; }
+    dGoal = Math.round(dGoal * 100) / 100; dSaved = Math.round(dSaved * 100) / 100;
+    var m = state.mode, use52 = m === "52" || m === "beide" || m === "alle", use100 = m === "100" || m === "beide" || m === "alle", use365 = m === "365" || m === "alle";
+    var goal = (use52 ? wGoal : 0) + (use100 ? eGoal : 0) + (use365 ? dGoal : 0), saved = (use52 ? wSaved : 0) + (use100 ? eSaved : 0) + (use365 ? dSaved : 0);
+    return { wGoal: wGoal, wSaved: wSaved, eGoal: eGoal, eSaved: eSaved, dGoal: dGoal, dSaved: dSaved, goal: goal, saved: saved, p: goal ? Math.min(saved / goal, 1) : 0 };
   }
   function curWeek() { var s = parseIso(state.start); if (!s) return -1; var k = Math.floor((todayD() - s) / (7 * 864e5)); return k >= 0 && k < 52 ? k : (k < 0 ? -1 : 52); }
 
@@ -434,19 +470,25 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
   function say(p) { return p >= 1 ? "Geschafft! Das Glas ist voll. 🎉" : p >= .75 ? "Drei Viertel! Endspurt." : p >= .5 ? "Halbzeit. Das Glas ist halb voll, nicht halb leer." : p >= .25 ? "Ein Viertel geschafft. Läuft!" : p > 0 ? "Der Anfang ist gemacht. Weiter so!" : "Leg los: die erste Münze wartet."; }
   function render() {
     var T = totals(); jarTarget = T.p; kick();
-    $("sSaved").textContent = eur(T.saved); $("sGoal").textContent = "von " + eur(T.goal, 0) + " Ziel"; $("sSay").textContent = say(T.p);
+    $("sSaved").textContent = eur(T.saved); var dec = state.mode === "365" ? 2 : 0; $("sGoal").textContent = "von " + eur(T.goal, dec) + " Ziel"; $("sSay").textContent = say(T.p);
     $("sBar").style.width = (T.p * 100) + "%";
     var mb = $("miles"); mb.innerHTML = ""; [.25, .5, .75, 1].forEach(function (m, i) { var d = h("div", "mile" + (T.p >= m ? " on" : "")); d.appendChild(h("b", null, (m * 100) + " %")); d.appendChild(document.createTextNode(["Start", "Halbzeit", "Endspurt", "Voll!"][i])); mb.appendChild(d); });
     var mi = T.p >= 1 ? 4 : Math.floor(T.p * 4); if (lastMile >= 0 && mi > lastMile && !state.example) { if (mi === 4) confetti(["#D9A53A", "#2F6B5C", "#ffffff", "#8CC3AE"]); else toast("Meilenstein: " + mi * 25 + " % geschafft!"); } lastMile = mi;
-    $("stGoal").textContent = eur(T.goal, 0); $("stLeft").textContent = eur(Math.max(T.goal - T.saved, 0), 0); $("stPct").textContent = Math.round(T.p * 100) + " %";
+    $("stGoal").textContent = eur(T.goal, dec); $("stLeft").textContent = eur(Math.max(T.goal - T.saved, 0), dec); $("stPct").textContent = Math.round(T.p * 100) + " %";
     var mo = $("modes"); mo.innerHTML = ""; MODES.forEach(function (m) { var c = h("button", "chip", m[1]); c.type = "button"; c.setAttribute("aria-pressed", state.mode === m[0] ? "true" : "false"); c.addEventListener("click", function () { state.mode = m[0]; touch(); }); mo.appendChild(c); });
     var cw = curWeek(), tb = $("thisWeek");
     tb.hidden = state.mode === "100";
+    if (state.mode === "365") { var cd = curDay(); tb.dataset.kind = "d";
+      if (cd < 0) { $("twCoin").textContent = "1"; $("twT").textContent = "Start am " + fmt(parseIso(state.dStart)); $("twD").textContent = "Tag 1: " + eur(dAmt(0)) + ". Ihr könnt schon vorab abhaken."; tb.classList.remove("done"); tb.dataset.k = 0; }
+      else if (cd > 364) { $("twCoin").textContent = "✓"; $("twT").textContent = "Die 365 Tage sind rum"; $("twD").textContent = state.days.length + " von 365 Tagen gespart."; tb.dataset.k = -1; }
+      else { var dd0 = state.days.indexOf(cd) >= 0; $("twCoin").textContent = dd0 ? "✓" : String(dAmt(cd)).replace(".", ","); $("twT").textContent = "Heute, Tag " + (cd + 1) + ": " + eur(dAmt(cd)); $("twD").textContent = dd0 ? "Schon gespart. Stark!" : "Antippen, wenn das Geld im Glas ist."; tb.classList.toggle("done", dd0); tb.dataset.k = cd; }
+    } else { tb.dataset.kind = "w";
     if (cw < 0) { var st = parseIso(state.start); $("twCoin").textContent = "1"; $("twT").textContent = "Start am " + fmt(st); $("twD").textContent = "Woche 1: " + eur(wAmt(0)) + ". Ihr könnt schon vorab abhaken."; tb.classList.remove("done"); tb.dataset.k = 0; }
     else if (cw > 51) { $("twCoin").textContent = "✓"; $("twT").textContent = "Die 52 Wochen sind rum"; $("twD").textContent = state.weeks.length + " von 52 Wochen gespart."; tb.dataset.k = -1; }
     else { var dn = state.weeks.indexOf(cw) >= 0; $("twCoin").textContent = dn ? "✓" : String(wAmt(cw)).replace(".", ","); $("twT").textContent = "Woche " + (cw + 1) + ": " + eur(wAmt(cw)); $("twD").textContent = dn ? "Schon gespart. Stark!" : "Antippen, wenn das Geld im Glas ist."; tb.classList.toggle("done", dn); tb.dataset.k = cw; }
-    $("sSub").textContent = state.mode === "52" ? "52-Wochen-Challenge" : state.mode === "100" ? "100-Umschläge-Challenge" : "52 Wochen + 100 Umschläge";
-    renderWeeks(T, cw); renderEnv(T); renderGoals();
+    }
+    $("sSub").textContent = { "52": "52-Wochen-Challenge", "100": "100-Umschläge-Challenge", "365": "365-Tage-Challenge", "beide": "52 Wochen + 100 Umschläge", "alle": "Alle drei Challenges" }[state.mode] || "";
+    renderWeeks(T, cw); renderDays(T); renderEnv(T); renderGoals();
   }
   function renderWeeks(T, cw) {
     $("wSaved").textContent = eur(T.wSaved, 0); $("wGoal").textContent = eur(T.wGoal, 0); $("wCount").textContent = state.weeks.length + " / 52";
@@ -458,6 +500,20 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
       b.addEventListener("click", function () { toggle("weeks", k); }); g.appendChild(b); })(k);
     ["wStart", "wW1", "wPlus"].forEach(function (id) { var e = $(id); if (e === document.activeElement) return; e.value = id === "wStart" ? state.start : String(id === "wW1" ? state.w1 : state.plus).replace(".", ","); });
     var dr = $("wDir"); dr.innerHTML = ""; [[false, "Aufsteigend"], [true, "Absteigend"]].forEach(function (d) { var c = h("button", "chip", d[1]); c.type = "button"; c.setAttribute("aria-pressed", state.down === d[0] ? "true" : "false"); c.addEventListener("click", function () { state.down = d[0]; touch(); }); dr.appendChild(c); });
+  }
+  var MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+  function renderDays(T) {
+    $("dSaved").textContent = eur(T.dSaved); $("dGoal").textContent = eur(T.dGoal); $("dCount").textContent = state.days.length + " / 365";
+    var box = $("days"), cd = curDay(), st = parseIso(state.dStart) || new Date(2027, 0, 1), last = "", grid = null; box.innerHTML = "";
+    for (var k = 0; k < 365; k++) (function (k) {
+      var d = new Date(st.getFullYear(), st.getMonth(), st.getDate() + k), key = d.getFullYear() + "-" + d.getMonth();
+      if (key !== last) { last = key; box.appendChild(h("div", "mon", MON[d.getMonth()] + " " + d.getFullYear())); grid = h("div", "grid7"); box.appendChild(grid); }
+      var on = state.days.indexOf(k) >= 0, b = h("button", "dy" + (on ? " done" : "") + (k === cd ? " now" : "")); b.type = "button";
+      b.appendChild(h("small", null, d.getDate() + ".")); b.appendChild(h("b", null, String(dAmt(k).toFixed(2)).replace(".", ",")));
+      b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", "Tag " + (k + 1) + ", " + fmt(d) + ", " + eur(dAmt(k)));
+      b.addEventListener("click", function () { toggle("days", k); }); grid.appendChild(b); })(k);
+    ["dStart", "dD1", "dPlus"].forEach(function (id) { var e = $(id); if (e === document.activeElement) return; e.value = id === "dStart" ? state.dStart : String(id === "dD1" ? state.d1 : state.dPlus).replace(".", ","); });
+    var dr = $("dDir"); dr.innerHTML = ""; [[false, "Aufsteigend"], [true, "Absteigend"]].forEach(function (x) { var c = h("button", "chip", x[1]); c.type = "button"; c.setAttribute("aria-pressed", state.dDown === x[0] ? "true" : "false"); c.addEventListener("click", function () { state.dDown = x[0]; touch(); }); dr.appendChild(c); });
   }
   var picked = 0;
   function renderEnv(T) {
@@ -490,7 +546,16 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
   }
   function toggle(key, v) { var a = state[key], k = a.indexOf(v); if (k >= 0) a.splice(k, 1); else { a.push(v); coinDrop(); } touch(); }
 
-  $("thisWeek").addEventListener("click", function () { var k = +this.dataset.k; if (k < 0) return; var was = state.weeks.indexOf(k) >= 0; toggle("weeks", k); if (!was) toast("Woche " + (k + 1) + " gespart: " + eur(wAmt(k))); });
+  $("thisWeek").addEventListener("click", function () { var k = +this.dataset.k; if (k < 0) return;
+    if (this.dataset.kind === "d") { var wd = state.days.indexOf(k) >= 0; toggle("days", k); if (!wd) toast("Tag " + (k + 1) + " gespart: " + eur(dAmt(k))); return; }
+    var was = state.weeks.indexOf(k) >= 0; toggle("weeks", k); if (!was) toast("Woche " + (k + 1) + " gespart: " + eur(wAmt(k))); });
+  $("dStart").addEventListener("change", function () { if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) { state.dStart = this.value; touch(); } });
+  $("dD1").addEventListener("change", function () { var n = num(this.value); state.d1 = n >= 0 ? Math.round(n * 100) / 100 : 0.01; touch(); });
+  $("dPlus").addEventListener("change", function () { var n = num(this.value); state.dPlus = n >= 0 ? Math.round(n * 100) / 100 : 0.01; touch(); });
+  $("dSet").addEventListener("submit", function (e) { e.preventDefault(); });
+  $("dUpto").addEventListener("click", function () { var cd = curDay(); if (cd < 0) { toast("Die Challenge startet erst am " + fmt(parseIso(state.dStart)) + "."); return; }
+    var n = 0; for (var k = 0; k <= Math.min(cd, 364); k++) if (state.days.indexOf(k) < 0) { state.days.push(k); n++; }
+    if (n) { coinDrop(); toast(n + (n === 1 ? " Tag" : " Tage") + " abgehakt"); } else toast("Alles bis heute ist schon abgehakt."); touch(); });
   $("wStart").addEventListener("change", function () { if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) { state.start = this.value; touch(); } });
   $("wW1").addEventListener("change", function () { var n = num(this.value); state.w1 = n >= 0 ? Math.round(n * 100) / 100 : 1; touch(); });
   $("wPlus").addEventListener("change", function () { var n = num(this.value); state.plus = n >= 0 ? Math.round(n * 100) / 100 : 1; touch(); });
