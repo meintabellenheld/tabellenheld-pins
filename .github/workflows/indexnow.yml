@@ -1,0 +1,81 @@
+# Meldet geänderte Seiten der Homepage per IndexNow an Bing, Yandex & Co.
+# Läuft automatisch nach jedem Merge, der etwas unter docs/ ändert.
+# Von Hand: Actions → IndexNow melden → Run workflow (meldet alle Seiten aus der sitemap.xml).
+# Kostenlos (GitHub Actions für öffentliche Repos), kein Geheimnis nötig: der Schlüssel ist öffentlich.
+name: IndexNow melden
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  melden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE: https://meintabellenheld.github.io/tabellenheld-pins/
+      HOST: meintabellenheld.github.io
+      KEY: 594284d748253d6cf8fbda15546c079b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: URLs sammeln
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -eu
+          : > urls.txt
+          if [ "$EVENT" = "push" ] && [ -n "${BEFORE:-}" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --name-only --diff-filter=AM "$BEFORE" "$GITHUB_SHA" -- docs \
+              | grep -E '^docs/[^/]+\.html$|^docs/llms\.txt$' \
+              | grep -v -E '^docs/google[0-9a-f]+\.html$' \
+              | sed -e 's#^docs/index\.html$##' -e 's#^docs/##' \
+              | while read -r p; do echo "${BASE}${p}"; done > urls.txt || true
+          else
+            grep -o '<loc>[^<]*</loc>' docs/sitemap.xml | sed -e 's#<loc>##' -e 's#</loc>##' > urls.txt
+            echo "${BASE}llms.txt" >> urls.txt
+          fi
+          sort -u urls.txt -o urls.txt
+          echo "Zu melden:"; cat urls.txt
+
+      - name: Auf GitHub Pages warten
+        run: |
+          set -eu
+          [ -s urls.txt ] || { echo "Nichts zu melden."; exit 0; }
+          sleep 60
+          for i in $(seq 1 20); do
+            if curl -fsS "${BASE}${KEY}.txt" | grep -q "$KEY"; then echo "Schlüsseldatei ist online."; sleep 30; exit 0; fi
+            echo "Noch nicht online, warte ..."; sleep 30
+          done
+          echo "Schlüsseldatei nicht erreichbar"; exit 1
+
+      - name: An IndexNow senden
+        run: |
+          set -eu
+          [ -s urls.txt ] || exit 0
+          python3 - <<'PY'
+          import json, os
+          urls = [u.strip() for u in open("urls.txt") if u.strip()]
+          body = {"host": os.environ["HOST"], "key": os.environ["KEY"],
+                  "keyLocation": os.environ["BASE"] + os.environ["KEY"] + ".txt", "urlList": urls}
+          open("body.json", "w").write(json.dumps(body))
+          PY
+          code=$(curl -sS -o antwort.txt -w '%{http_code}' -X POST "https://api.indexnow.org/indexnow" \
+            -H 'Content-Type: application/json; charset=utf-8' --data @body.json)
+          echo "IndexNow-Antwort: $code"; cat antwort.txt || true
+          case "$code" in
+            200|202) echo "Gemeldet." ;;
+            *) echo "Fehler beim Melden (Code $code)"; exit 1 ;;
+          esac
