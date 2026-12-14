@@ -165,6 +165,7 @@ nav.tabs button { font-size: 10.5px; }
     <div class="card">
       <h2>Meine Challenge</h2>
       <div class="chips" id="modes" role="group" aria-label="Challenge wählen"></div>
+      <p style="margin:10px 0 0;font-size:13px;color:var(--muted)">Mehrere antippen = kombinieren. Jederzeit änderbar, deine Häkchen bleiben.</p>
     </div>
     <div class="stats">
       <div class="stat"><span>Ziel</span><b id="stGoal">–</b></div>
@@ -410,7 +411,14 @@ nav.tabs button { font-size: 10.5px; }
   }
 
 
-  var MODES = [["52", "52 Wochen"], ["100", "100 Umschläge"], ["365", "365 Tage"], ["beide", "52 + 100"], ["alle", "Alle drei"]];
+  /* Mehrfachauswahl (14.12.2026): 52/100/365 einzeln an- und abwählbar, mindestens eine bleibt an.
+     state.mode bleibt ein Text: "52", "100", "365", "52+365", "100+365", alte Werte "beide" (= 52+100) und "alle" (= alle drei). */
+  var MODES = [["52", "52 Wochen"], ["100", "100 Umschläge"], ["365", "365 Tage"]];
+  function sel(m) { m = m || state.mode; if (m === "alle") return ["52", "100", "365"]; if (m === "beide") return ["52", "100"];
+    var a = String(m).split("+").filter(function (k) { return k === "52" || k === "100" || k === "365"; }); return a.length ? a : ["52"]; }
+  function has(k) { return sel().indexOf(k) >= 0; }
+  function setSel(a) { var o = ["52", "100", "365"].filter(function (k) { return a.indexOf(k) >= 0; });
+    state.mode = o.length === 3 ? "alle" : (o.join("+") === "52+100" ? "beide" : o.join("+")); }
   function blank() { return { v: 1, app: APP, example: false, mode: "52", start: "2027-01-04", w1: 1, plus: 1, down: false, weeks: [], days: [], dStart: "2027-01-01", d1: 0.01, dPlus: 0.01, dDown: false, envVal: 1, env: [], goals: [] }; }
   function example() { var s = blank(); s.example = true; s.mode = "52"; s.start = "2026-06-01"; s.weeks = []; for (var i = 0; i < 26; i++) s.weeks.push(i);
     s.env = [3, 7, 12, 15, 21, 28, 33, 40, 44, 50, 57, 61, 68, 75, 82, 90, 99];
@@ -425,7 +433,7 @@ nav.tabs button { font-size: 10.5px; }
     var ev = +state.envVal || 0, eGoal = ev * 5050, eSaved = state.env.reduce(function (s, n) { return s + n * ev; }, 0);
     var dGoal = 0, dSaved = 0; for (var j = 0; j < 365; j++) { var a = dAmt(j); dGoal += a; if (state.days.indexOf(j) >= 0) dSaved += a; }
     dGoal = Math.round(dGoal * 100) / 100; dSaved = Math.round(dSaved * 100) / 100;
-    var m = state.mode, use52 = m === "52" || m === "beide" || m === "alle", use100 = m === "100" || m === "beide" || m === "alle", use365 = m === "365" || m === "alle";
+    var use52 = has("52"), use100 = has("100"), use365 = has("365");
     var goal = (use52 ? wGoal : 0) + (use100 ? eGoal : 0) + (use365 ? dGoal : 0), saved = (use52 ? wSaved : 0) + (use100 ? eSaved : 0) + (use365 ? dSaved : 0);
     return { wGoal: wGoal, wSaved: wSaved, eGoal: eGoal, eSaved: eSaved, dGoal: dGoal, dSaved: dSaved, goal: goal, saved: saved, p: goal ? Math.min(saved / goal, 1) : 0 };
   }
@@ -470,15 +478,16 @@ nav.tabs button { font-size: 10.5px; }
   function say(p) { return p >= 1 ? "Geschafft! Das Glas ist voll. 🎉" : p >= .75 ? "Drei Viertel! Endspurt." : p >= .5 ? "Halbzeit. Das Glas ist halb voll, nicht halb leer." : p >= .25 ? "Ein Viertel geschafft. Läuft!" : p > 0 ? "Der Anfang ist gemacht. Weiter so!" : "Leg los: die erste Münze wartet."; }
   function render() {
     var T = totals(); jarTarget = T.p; kick();
-    $("sSaved").textContent = eur(T.saved); var dec = state.mode === "365" ? 2 : 0; $("sGoal").textContent = "von " + eur(T.goal, dec) + " Ziel"; $("sSay").textContent = say(T.p);
+    $("sSaved").textContent = eur(T.saved); var dec = has("365") ? 2 : 0; $("sGoal").textContent = "von " + eur(T.goal, dec) + " Ziel"; $("sSay").textContent = say(T.p);
     $("sBar").style.width = (T.p * 100) + "%";
     var mb = $("miles"); mb.innerHTML = ""; [.25, .5, .75, 1].forEach(function (m, i) { var d = h("div", "mile" + (T.p >= m ? " on" : "")); d.appendChild(h("b", null, (m * 100) + " %")); d.appendChild(document.createTextNode(["Start", "Halbzeit", "Endspurt", "Voll!"][i])); mb.appendChild(d); });
     var mi = T.p >= 1 ? 4 : Math.floor(T.p * 4); if (lastMile >= 0 && mi > lastMile && !state.example) { if (mi === 4) confetti(["#D9A53A", "#2F6B5C", "#ffffff", "#8CC3AE"]); else toast("Meilenstein: " + mi * 25 + " % geschafft!"); } lastMile = mi;
     $("stGoal").textContent = eur(T.goal, dec); $("stLeft").textContent = eur(Math.max(T.goal - T.saved, 0), dec); $("stPct").textContent = Math.round(T.p * 100) + " %";
-    var mo = $("modes"); mo.innerHTML = ""; MODES.forEach(function (m) { var c = h("button", "chip", m[1]); c.type = "button"; c.setAttribute("aria-pressed", state.mode === m[0] ? "true" : "false"); c.addEventListener("click", function () { state.mode = m[0]; touch(); }); mo.appendChild(c); });
+    var mo = $("modes"); mo.innerHTML = ""; MODES.forEach(function (m) { var on = has(m[0]), c = h("button", "chip", (on ? "✓ " : "") + m[1]); c.type = "button"; c.setAttribute("aria-pressed", on ? "true" : "false");
+      c.addEventListener("click", function () { var a = sel().slice(), i = a.indexOf(m[0]); if (i >= 0) { if (a.length === 1) { toast("Mindestens eine Challenge bleibt an."); return; } a.splice(i, 1); } else a.push(m[0]); setSel(a); touch(); }); mo.appendChild(c); });
     var cw = curWeek(), tb = $("thisWeek");
-    tb.hidden = state.mode === "100";
-    if (state.mode === "365") { var cd = curDay(); tb.dataset.kind = "d";
+    tb.hidden = !has("52") && !has("365");
+    if (!has("52") && has("365")) { var cd = curDay(); tb.dataset.kind = "d";
       if (cd < 0) { $("twCoin").textContent = "1"; $("twT").textContent = "Start am " + fmt(parseIso(state.dStart)); $("twD").textContent = "Tag 1: " + eur(dAmt(0)) + ". Ihr könnt schon vorab abhaken."; tb.classList.remove("done"); tb.dataset.k = 0; }
       else if (cd > 364) { $("twCoin").textContent = "✓"; $("twT").textContent = "Die 365 Tage sind rum"; $("twD").textContent = state.days.length + " von 365 Tagen gespart."; tb.dataset.k = -1; }
       else { var dd0 = state.days.indexOf(cd) >= 0; $("twCoin").textContent = dd0 ? "✓" : String(dAmt(cd)).replace(".", ","); $("twT").textContent = "Heute, Tag " + (cd + 1) + ": " + eur(dAmt(cd)); $("twD").textContent = dd0 ? "Schon gespart. Stark!" : "Antippen, wenn das Geld im Glas ist."; tb.classList.toggle("done", dd0); tb.dataset.k = cd; }
@@ -487,7 +496,7 @@ nav.tabs button { font-size: 10.5px; }
     else if (cw > 51) { $("twCoin").textContent = "✓"; $("twT").textContent = "Die 52 Wochen sind rum"; $("twD").textContent = state.weeks.length + " von 52 Wochen gespart."; tb.dataset.k = -1; }
     else { var dn = state.weeks.indexOf(cw) >= 0; $("twCoin").textContent = dn ? "✓" : String(wAmt(cw)).replace(".", ","); $("twT").textContent = "Woche " + (cw + 1) + ": " + eur(wAmt(cw)); $("twD").textContent = dn ? "Schon gespart. Stark!" : "Antippen, wenn das Geld im Glas ist."; tb.classList.toggle("done", dn); tb.dataset.k = cw; }
     }
-    $("sSub").textContent = { "52": "52-Wochen-Challenge", "100": "100-Umschläge-Challenge", "365": "365-Tage-Challenge", "beide": "52 Wochen + 100 Umschläge", "alle": "Alle drei Challenges" }[state.mode] || "";
+    var sl = sel(); $("sSub").textContent = sl.length === 3 ? "Alle drei Challenges" : sl.length === 1 ? { "52": "52-Wochen-Challenge", "100": "100-Umschläge-Challenge", "365": "365-Tage-Challenge" }[sl[0]] : sl.map(function (k) { return { "52": "52 Wochen", "100": "100 Umschläge", "365": "365 Tage" }[k]; }).join(" + ");
     renderWeeks(T, cw); renderDays(T); renderEnv(T); renderGoals();
   }
   function renderWeeks(T, cw) {
