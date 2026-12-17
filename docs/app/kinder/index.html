@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Sparschwein – Kinder-Spar-Challenge</title>
+<meta name="description" content="Bonus-App zur Tabellenheld Kinder-Spar-Challenge: Sparbuch, 52-Wochen-Challenge mit Stickern und Wünsche, die sich füllen. Alle Daten bleiben auf deinem Gerät.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F7FA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sparschwein">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face { font-family: "Fredoka"; src: url(fonts/fredoka.ttf) format("truetype"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url(fonts/inter-400.ttf) format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url(fonts/inter-600.ttf) format("truetype"); font-weight: 600; font-display: swap; }
+:root { --page: #F2F7FA; --card: #FFFFFF; --soft: #E2F0F7; --ink: #1D2B36; --muted: #5B6B78; --line: #D6E4EC; --accent: #2C6E9B; --accent-ink: #FFFFFF; --gold: #F4A04A; --sage: #5AA3C9; --pig: #FFC9B8; --pig2: #E8957F; --good: #2F7D52; --bad: #B5483B; --focus: #A9D2E8; --ok-bg: #E1F1E7; --ok-ink: #1E6B45; --no-bg: #FDEEDD; --no-ink: #8A5414; --warn-bg: #F8DEDA; --warn-ink: #9A3427; --hint-bg: #FFF3D6; --hint-ink: #7A5600; --nav: rgba(255,255,255,.94); --shadow: 0 2px 12px rgba(29,43,54,.07); --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page: #0F171D; --card: #17222B; --soft: #20303B; --ink: #E6F0F6; --muted: #9FB2C0; --line: #2B3D49; --accent: #8CC6EA; --accent-ink: #0F171D; --gold: #F4A04A; --sage: #5AA3C9; --pig: #F2B3A2; --pig2: #D98670; --good: #6CC79A; --bad: #E8897B; --focus: #A9D2E8; --ok-bg: #1E3A2A; --ok-ink: #8FD7AE; --no-bg: #45311C; --no-ink: #F5C58F; --warn-bg: #4A2420; --warn-ink: #F2A79B; --hint-bg: #3A2F12; --hint-ink: #F5D38A; --nav: rgba(23,34,43,.95); --shadow: 0 2px 12px rgba(0,0,0,.35); --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: dark; } }
+:root[data-theme="dark"] { --page: #0F171D; --card: #17222B; --soft: #20303B; --ink: #E6F0F6; --muted: #9FB2C0; --line: #2B3D49; --accent: #8CC6EA; --accent-ink: #0F171D; --gold: #F4A04A; --sage: #5AA3C9; --pig: #F2B3A2; --pig2: #D98670; --good: #6CC79A; --bad: #E8897B; --focus: #A9D2E8; --ok-bg: #1E3A2A; --ok-ink: #8FD7AE; --no-bg: #45311C; --no-ink: #F5C58F; --warn-bg: #4A2420; --warn-ink: #F2A79B; --hint-bg: #3A2F12; --hint-ink: #F5D38A; --nav: rgba(23,34,43,.95); --shadow: 0 2px 12px rgba(0,0,0,.35); --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; background: var(--page); color: var(--ink); }
+body { font-family: var(--body); font-size: 15px; line-height: 1.45; min-height: 100vh; }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 520px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: grid; gap: 14px; }
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 0; }
+h1 { font-family: var(--display); font-weight: var(--dw, 700); font-size: var(--h1, 24px); margin: 0; letter-spacing: .2px; line-height: 1.15; }
+h2 { font-family: var(--display); font-weight: var(--dw2, 600); font-size: var(--h2, 19px); margin: 0 0 10px; }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.card { background: var(--card); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+.hint { background: var(--hint-bg); color: var(--hint-ink); border-radius: 14px; padding: 10px 12px; font-size: 13px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.hint button { border: 0; background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 13px; cursor: pointer; }
+.view { display: none; gap: 14px; }
+.view.on { display: grid; animation: fade .25s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat { background: var(--soft); border-radius: 12px; padding: 10px; min-width: 0; }
+.stat b { display: block; font-family: var(--display); font-weight: var(--dw2, 600); font-size: 19px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; text-transform: uppercase; letter-spacing: .2px; color: var(--muted); font-weight: 600; }
+.pos b { color: var(--good); } .neg b { color: var(--bad); }
+.progress { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 8px; }
+.progress i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width .5s; }
+label { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+input, select { font: inherit; font-size: 16px; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; background: var(--soft); color: var(--ink); }
+select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.field { display: grid; gap: 4px; flex: 1 1 150px; min-width: 0; }
+.field.small { flex: 0 1 112px; }
+form.card { display: grid; gap: 10px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 13px; border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.btn { font-family: var(--display); font-weight: var(--dw2, 600); font-size: 16px; border: 0; border-radius: 14px; padding: 12px 16px; background: var(--accent); color: var(--accent-ink); cursor: pointer; width: 100%; }
+.btn.ghost { background: var(--soft); color: var(--ink); }
+.btn:active { transform: scale(.98); }
+.btns { display: grid; gap: 8px; }
+ul.list { list-style: none; margin: 0; padding: 0; }
+ul.list li { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); min-width: 0; }
+ul.list li:last-child { border-bottom: 0; }
+.what { flex: 1; min-width: 0; }
+.what span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.what small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amt { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.del { border: 0; background: none; color: var(--muted); font-size: 17px; cursor: pointer; padding: 6px 8px; border-radius: 8px; flex: none; }
+.empty { color: var(--muted); font-size: 13px; text-align: center; margin: 6px 0; }
+.status { border: 0; border-radius: 999px; padding: 6px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; flex: none; min-width: 84px; }
+.s0 { background: var(--soft); color: var(--muted); }
+.s1 { background: var(--ok-bg); color: var(--ok-ink); }
+.s2 { background: var(--no-bg); color: var(--no-ink); }
+.s3 { background: var(--warn-bg); color: var(--warn-ink); }
+.links { display: grid; gap: 2px; }
+.links a { color: var(--ink); text-decoration: none; padding: 11px 2px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 15px; }
+.links a:last-child { border-bottom: 0; }
+.steps { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+.confirm { display: none; gap: 8px; margin-top: 8px; }
+.confirm.on { display: grid; }
+.foot { text-align: center; color: var(--muted); font-size: 12px; margin: 2px 0 0; }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--nav); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); z-index: 5; }
+nav.tabs .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+nav.tabs button { border: 0; background: none; cursor: pointer; display: grid; justify-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: var(--muted); font-size: 11px; font-weight: 600; }
+nav.tabs svg { width: 24px; height: 24px; }
+nav.tabs button[aria-selected="true"] { color: var(--accent); background: var(--soft); }
+.toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--page); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; z-index: 9; max-width: calc(100% - 32px); text-align: center; }
+.toast.on { opacity: 1; transform: translateX(-50%); }
+canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
+@media (prefers-reduced-motion: reduce) { .view.on { animation: none; } .progress i { transition: none; } }
+
+.hero { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; }
+#pig { width: 150px; height: 120px; display: block; }
+.hero .lab { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+.hero .big { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1.05; color: var(--accent); }
+.hero p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.next { background: var(--no-bg); color: var(--no-ink); border-radius: 14px; padding: 12px 14px; font-weight: 600; font-size: 14px; }
+.stickers { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; font-size: 21px; line-height: 1; text-align: center; }
+.stickers i { font-style: normal; color: var(--line); }
+.stickers i.on { color: var(--gold); }
+.entry { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.entry:last-child { border-bottom: 0; }
+.entry .w { min-width: 0; } .entry .w b { display: block; font-weight: 600; } .entry .w small { color: var(--muted); font-size: 12px; }
+.entry .a { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.entry .a.out { color: var(--bad); } .entry .a.in { color: var(--good); }
+.entry .x { border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 2px 6px; }
+.weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.wk { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 7px 4px; text-align: center; cursor: pointer; font: inherit; color: var(--ink); }
+.wk small { display: block; font-size: 10.5px; color: var(--muted); }
+.wk b { font-family: var(--display); font-weight: 600; font-size: 15px; }
+.wk.on { background: var(--soft); border-color: var(--sage); }
+.wk.on b::after { content: " ✓"; color: var(--good); }
+.wk.now { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; }
+.wish { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
+.wish:last-child { border-bottom: 0; }
+.wish .t { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.wish .t b { font-family: var(--display); font-weight: 600; font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wish .bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.wish .bar i { display: block; height: 100%; background: var(--gold); border-radius: 999px; }
+.wish.done .bar i { background: var(--good); }
+.wish small { color: var(--muted); font-size: 12px; }
+.wish .acts { display: flex; gap: 6px; }
+.wish .acts button { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--ink); }
+#lock { position: fixed; inset: 0; z-index: 50; background: var(--page); display: grid; place-items: center; padding: 24px; }
+#lock[hidden] { display: none; }
+#lock .box { max-width: 360px; width: 100%; display: grid; gap: 12px; text-align: center; }
+#lock h1 { font-family: var(--display); color: var(--accent); margin: 0; font-size: 26px; }
+#lock p { margin: 0; color: var(--muted); font-size: 14px; }
+#lock input { font-size: 18px; text-align: center; letter-spacing: 1px; text-transform: uppercase; }
+#lock .err { color: var(--bad); font-weight: 600; font-size: 13px; min-height: 18px; }
+
+
+.thsStand { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+#thsHinweis { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom)); width: calc(100% - 32px); max-width: 488px; z-index: 9;
+  background: var(--card); color: var(--ink); border-radius: 16px; padding: 12px 14px; box-shadow: 0 8px 30px rgba(0, 0, 0, .22); display: grid; gap: 10px; font-size: 14px; }
+#thsHinweis p { margin: 0; }
+#thsHinweis div { display: flex; gap: 8px; }
+#thsHinweis .btn { flex: 1; padding: 9px 12px; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="lock" hidden><form class="box" id="lockForm" autocomplete="off">
+    <h1>Sparschwein</h1>
+    <p>Gib einmal den Freischaltcode ein. Er steht in deiner Kinder-Spar-Challenge (Excel, Startblatt) und in der Anleitung.</p>
+    <input id="lockIn" placeholder="Freischaltcode" aria-label="Freischaltcode" autocapitalize="characters" spellcheck="false">
+    <div class="err" id="lockErr"></div>
+    <button class="btn" type="submit">Freischalten</button>
+    <p style="font-size:12px">Nur einmal nötig. Danach bleibt die App auf diesem Handy frei.</p>
+  </form></div>
+  <section class="view on" id="v-start" aria-label="Start">
+    <header class="top"><div><h1 id="sHead">Sparschwein</h1><p class="sub">Taschengeld sparen für die großen Wünsche.</p></div></header>
+    <div class="hint" data-ex hidden><span>Das sind Beispiele zum Ausprobieren.</span><button type="button" data-clear-example>Beispiele löschen</button></div>
+    <div class="card"><div class="hero"><svg id="pig" viewBox="0 0 150 120" role="img" aria-label="Sparschwein"><defs><clipPath id="pigc"><ellipse cx="68" cy="66" rx="52" ry="38"/></clipPath></defs><ellipse cx="68" cy="66" rx="52" ry="38" style="fill:var(--pig)"/><rect id="pigFill" x="10" y="104" width="120" height="0" clip-path="url(#pigc)" style="fill:var(--gold);opacity:.85"/><ellipse cx="68" cy="66" rx="52" ry="38" style="fill:none;stroke:var(--pig2);stroke-width:2"/><ellipse cx="122" cy="68" rx="14" ry="12" style="fill:var(--pig)"/><circle cx="118" cy="66" r="2.4" style="fill:var(--pig2)"/><circle cx="126" cy="66" r="2.4" style="fill:var(--pig2)"/><path d="M92 34 L104 14 L108 40 Z" style="fill:var(--pig)"/><circle cx="98" cy="54" r="3.2" style="fill:var(--ink)"/><rect x="56" y="26" width="26" height="5" rx="2.5" style="fill:var(--pig2)"/><rect x="32" y="96" width="12" height="18" rx="4" style="fill:var(--pig)"/><rect x="52" y="98" width="12" height="16" rx="4" style="fill:var(--pig)"/><rect x="78" y="98" width="12" height="16" rx="4" style="fill:var(--pig)"/><rect x="96" y="96" width="12" height="18" rx="4" style="fill:var(--pig)"/><text id="pigPct" x="66" y="72" text-anchor="middle" style="font-family:var(--display);font-weight:700;font-size:20px;fill:var(--ink)">0 %</text></svg>
+      <div><span class="lab">Schon gespart</span><div class="big" id="sTot">–</div><p id="sSub"></p></div>
+    </div></div>
+    <div class="next" id="sNext"></div>
+    <div class="card"><h2>Sticker aus der Challenge</h2><div class="stickers" id="sStick"></div><p class="sub" id="sStickSub" style="margin-top:6px"></p></div>
+    <div class="stats">
+      <div class="stat"><span>Sparbuch</span><b id="stB">–</b></div>
+      <div class="stat"><span>Challenge</span><b id="stC">–</b></div>
+      <div class="stat"><span>Ausgegeben</span><b id="stA">–</b></div>
+    </div>
+    <div class="btns"><button class="btn" type="button" data-go="buch">Geld eintragen</button>
+      <button class="btn ghost" type="button" data-go="woche">Challenge abhaken</button></div>
+  </section>
+  <section class="view" id="v-buch" aria-label="Sparbuch">
+    <header class="top"><div><h1>Sparbuch</h1><p class="sub" id="bSub"></p></div></header>
+    <form class="card" id="bForm" autocomplete="off"><h2>Geld eintragen</h2>
+      <div class="chips" id="bArt"></div>
+      <div class="row"><div class="field small"><label for="bBet">Betrag</label><input id="bBet" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label for="bNote">Notiz (freiwillig)</label><input id="bNote" maxlength="40" placeholder="z. B. von Oma"></div></div>
+      <button class="btn" type="submit">Eintragen</button></form>
+    <div class="card" id="bList"></div>
+  </section>
+  <section class="view" id="v-woche" aria-label="Challenge">
+    <header class="top"><div><h1>52-Wochen-Challenge</h1><p class="sub">Jede Woche 10 Cent mehr. Woche antippen, wenn das Geld im Sparschwein ist.</p></div></header>
+    <div class="stats">
+      <div class="stat"><span>Geschafft</span><b id="wN">–</b></div>
+      <div class="stat"><span>Gespart</span><b id="wS">–</b></div>
+      <div class="stat"><span>Ziel</span><b id="wZ">–</b></div>
+    </div>
+    <div class="card"><div class="weeks" id="wGrid"></div></div>
+    <div class="card"><h2>Betrag</h2><div class="chips" id="wStep"></div><p class="sub" style="margin-top:8px">Mit 10 Cent sind es nach 52 Wochen 137,80 €, mit 20 Cent 275,60 €, mit 50 Cent 689 €.</p></div>
+  </section>
+  <section class="view" id="v-wunsch" aria-label="Wünsche">
+    <header class="top"><div><h1>Meine Wünsche</h1><p class="sub">Der Reihe nach: Erst wenn Wunsch 1 voll ist, kommt Wunsch 2 dran.</p></div></header>
+    <div class="card" id="uList"></div>
+    <form class="card" id="uForm" autocomplete="off"><h2>Neuer Wunsch</h2>
+      <div class="row"><div class="field"><label for="uN">Was?</label><input id="uN" maxlength="32" placeholder="z. B. Lego-Set"></div>
+        <div class="field small"><label for="uP">Preis</label><input id="uP" inputmode="decimal" placeholder="0"></div></div>
+      <button class="btn" type="submit">Hinzufügen</button></form>
+  </section>
+
+
+  <section class="view" id="v-mehr" aria-label="Mehr">
+    <header class="top"><div><h1>Mehr</h1><p class="sub">Einrichten, sichern, Hilfe.</p></div></header>
+    <div class="card"><h2>Name</h2><div class="row"><div class="field"><label for="mName">Wer spart?</label><input id="mName" maxlength="20"></div></div>
+  <button class="btn ghost" type="button" id="mNameBtn" style="margin-top:10px">Name speichern</button></div>
+    <div class="card">
+      <h2>Als App auf den Startbildschirm</h2>
+      <button class="btn" type="button" id="installBtn" hidden>Jetzt installieren</button>
+      <p style="margin:0;font-size:14px"><b>iPhone (Safari):</b></p>
+      <ol class="steps"><li>Unten auf das Teilen-Symbol tippen (Quadrat mit Pfeil).</li><li>„Zum Home-Bildschirm“ wählen.</li><li>„Hinzufügen“ tippen. Fertig.</li></ol>
+      <p style="margin:10px 0 0;font-size:14px"><b>Android (Chrome):</b></p>
+      <ol class="steps"><li>Oben rechts auf die drei Punkte tippen.</li><li>„App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.</li></ol>
+      <p class="empty" style="text-align:left;margin-top:10px">Tipp: Auf dem Startbildschirm bleiben deine Einträge am zuverlässigsten gespeichert, und die App läuft auch ohne Internet.</p>
+    </div>
+    <div class="card">
+      <h2>Deine Daten</h2>
+      <p style="margin:0 0 10px;font-size:14px">Alles, was du einträgst, bleibt nur auf deinem Gerät. Es wird nichts an uns oder andere gesendet. Bei Handywechsel oder gelöschten Browserdaten sind die Einträge weg, darum ab und zu sichern: Schick dir die Datei per Mail oder leg sie in deine Dateien. Mit „Daten laden“ holst du sie zurück.</p>
+      <div class="btns">
+        <button class="btn ghost" type="button" id="exportBtn">Daten sichern</button>
+        <button class="btn ghost" type="button" id="importBtn">Daten laden</button>
+        <input type="file" id="importFile" accept="application/json,.json,text/plain,.txt" hidden>
+        <button class="btn ghost" type="button" id="resetBtn">Alles löschen</button>
+        <div class="confirm" id="resetConfirm"><p style="margin:0;font-size:14px">Wirklich alle Einträge löschen? Das lässt sich nicht rückgängig machen.</p><button class="btn" type="button" id="resetYes">Ja, alles löschen</button><button class="btn ghost" type="button" id="resetNo">Abbrechen</button></div>
+      </div>
+    </div>
+    <div class="card links">
+      <a href="../../impressum.html">Impressum <span aria-hidden="true">›</span></a>
+      <a href="../../datenschutz.html">Datenschutz <span aria-hidden="true">›</span></a>
+      <a href="../../index.html">Tabellenheld Vorlagen <span aria-hidden="true">›</span></a>
+    </div>
+    <p class="foot">Bonus zur Tabellenheld Kinder-Spar-Challenge. Planungshilfe für Familien, keine Finanzberatung.</p>
+  </section>
+
+</div>
+<nav class="tabs" aria-label="Bereiche"><div class="in" role="tablist">
+  <button type="button" role="tab" data-tab="start" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="11" cy="13" rx="7.5" ry="5.5"/><path d="M18 12h2.5M9 7.5h4M7 18v2.5M15 18v2.5"/></svg>Start</button>
+  <button type="button" role="tab" data-tab="buch" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg>Sparbuch</button>
+  <button type="button" role="tab" data-tab="woche" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Challenge</button>
+  <button type="button" role="tab" data-tab="wunsch" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Wünsche</button>
+  <button type="button" role="tab" data-tab="mehr" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mehr</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+<canvas id="confetti" hidden></canvas>
+<script>
+/* Tabellenheld-Sicherung v1: Daten sichern, Erinnerung, Umzug. Alles bleibt auf dem Gerät. */
+(function () {
+  "use strict";
+  var KEY = "tabellenheld-kinder-v1", FILE = "tabellenheld-kinder-sicherung", LABEL = "Sparschwein", MK = KEY + "-sicherung", DAY = 864e5;
+  function get() { try { return JSON.parse(localStorage.getItem(MK)) || {}; } catch (e) { return {}; } }
+  function put(m) { try { localStorage.setItem(MK, JSON.stringify(m)); } catch (e) {} }
+  function raw() { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
+  function real() { try { var s = JSON.parse(raw()); return !!(s && s.v === 1 && !s.example); } catch (e) { return false; } }
+  function fp() { var s = raw(), h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return s.length + ":" + h; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function de(ms) { var d = new Date(ms); return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear(); }
+  function say(msg) { var t = document.getElementById("toast"); if (!t) return; t.textContent = msg; t.classList.add("on"); setTimeout(function () { t.classList.remove("on"); }, 2600); }
+
+  /* Umzug: Daten von der alten Adresse übernehmen */
+  var um = /^#umzug=([A-Za-z0-9_-]+)$/.exec(location.hash || ""), umOk = false;
+  if (um) {
+    try {
+      var b = um[1].replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "=";
+      var p = JSON.parse(decodeURIComponent(escape(atob(b))));
+      if (p && p.key === KEY && typeof p.data === "string") {
+        var d = JSON.parse(p.data), have = raw();
+        if (d && d.v === 1 && (!real() || have === p.data || confirm("Auf diesem Gerät sind schon Einträge. Durch die Einträge von der alten Adresse ersetzen?"))) {
+          localStorage.setItem(KEY, p.data); var mm = get(); if (p.last) mm.last = p.last; mm.seit = mm.seit || Date.now(); put(mm); umOk = true;
+        }
+      }
+    } catch (e) {}
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  }
+
+  function stand() {
+    var el = document.getElementById("thsStand"); if (!el) return; var m = get();
+    el.textContent = m.last ? "Letzte Sicherung: " + de(m.last) + "." : "Noch keine Sicherung.";
+  }
+  function done(toast) { var m = get(); m.last = Date.now(); m.fp = fp(); put(m); stand(); var h = document.getElementById("thsHinweis"); if (h) h.hidden = true; (toast || say)("Sicherung gespeichert"); }
+  function laden(text, fn, toast) {
+    var blob = new Blob([text], { type: "application/json" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800); done(toast);
+  }
+  /* Von der App aufgerufen: THS.sichern(JSON-Text, toast) */
+  function sichern(text, toast) {
+    var t = new Date(), fn = FILE + "-" + t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate()) + ".json", f = null;
+    var handy = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    try { f = new File([text], fn, { type: "application/json" }); } catch (e) {}
+    try {
+      if (handy && f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: LABEL + ": Sicherung" }).then(function () { done(toast); }).catch(function (err) {
+          if (err && err.name === "AbortError") return; try { laden(text, fn, toast); } catch (e) { (toast || say)("Speichern hat nicht geklappt."); } });
+        return;
+      }
+      laden(text, fn, toast);
+    } catch (e) { (toast || say)("Speichern hat nicht geklappt."); }
+  }
+  window.THS = { sichern: sichern };
+
+  function hinweis() {
+    if (window.self !== window.top) return;           /* nicht in der Vorschau auf der Verkaufsseite */
+    var m = get(), now = Date.now();
+    if (!real()) return;
+    if (!m.seit) { m.seit = now; m.fp = fp(); put(m); }
+    if (fp() === m.fp) return;                          /* seit Start bzw. letzter Sicherung nichts geändert */
+    var faellig = m.last ? now - m.last > 30 * DAY : now - m.seit > 3 * DAY;
+    if (!faellig || (m.spaeter && now < m.spaeter)) return;
+    var h = document.createElement("div"); h.id = "thsHinweis"; h.setAttribute("role", "status");
+    h.innerHTML = '<p>' + (m.last ? "Deine letzte Sicherung ist über einen Monat alt." : "Deine Einträge liegen nur auf diesem Gerät.") +
+      ' Einmal sichern, dann gehen sie bei Handywechsel nicht verloren.</p><div><button type="button" class="btn" id="thsJetzt">Jetzt sichern</button><button type="button" class="btn ghost" id="thsSpaeter">Später</button></div>';
+    document.body.appendChild(h);
+    var nav = document.querySelector("nav.tabs"); if (nav) h.style.bottom = (nav.offsetHeight + 10) + "px";
+    document.getElementById("thsJetzt").addEventListener("click", function () { var b = document.getElementById("exportBtn"); if (b) b.click(); });
+    document.getElementById("thsSpaeter").addEventListener("click", function () { var m2 = get(); m2.spaeter = Date.now() + 7 * DAY; put(m2); h.hidden = true; });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var b = document.getElementById("exportBtn");
+    if (b && !document.getElementById("thsStand")) { var p = document.createElement("p"); p.id = "thsStand"; p.className = "thsStand"; b.parentNode.parentNode.insertBefore(p, b.parentNode); }
+    stand(); if (umOk) say("Deine Daten sind umgezogen."); else hinweis();
+  });
+})();
+</script>
+<script>
+
+(function () {
+  "use strict";
+  var KEY = "tabellenheld-kinder-v1", APP = "kinder";
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function eur(v, dec) { v = Math.round((+v || 0) * 100) / 100; var neg = v < 0; v = Math.abs(v);
+    var s = (dec === 0 ? Math.round(v) : v).toLocaleString("de-DE", { minimumFractionDigits: dec === 0 || v % 1 === 0 ? 0 : 2, maximumFractionDigits: dec === 0 ? 0 : 2 });
+    return (neg ? "−" : "") + s + "\u00a0€"; }
+  function num(s) { s = String(s || "").trim().replace(/\s|€/g, ""); if (s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", "."); var n = parseFloat(s); return isFinite(n) ? n : NaN; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function isoOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseIso(s) { var p = String(s || "").split("-"); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
+  function todayD() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function fmt(d, opt) { return d ? d.toLocaleDateString("de-DE", opt || { day: "2-digit", month: "2-digit", year: "numeric" }) : ""; }
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var state;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function touch() { save(); render(); }
+  var toastT;
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 2200); }
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
+  var onShow = {};
+  function go(name, push) {
+    document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("on", v.id === "v-" + name); });
+    tabs.forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-tab") === name ? "true" : "false"); });
+    if (push !== false) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+    window.scrollTo(0, 0); if (onShow[name]) onShow[name]();
+  }
+  function confetti(cols) {
+    if (reduce) return; var cv = $("confetti"), ctx = cv.getContext("2d"); cv.hidden = false;
+    var W = cv.width = innerWidth, H = cv.height = innerHeight, ps = []; cols = cols || ["#B8975A", "#ffffff", "#8E9C85", "#E6DCCB"];
+    for (var i = 0; i < 140; i++) ps.push({ x: W / 2 + (Math.random() - .5) * 80, y: H * .45, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 4, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, c: cols[i % cols.length], w: 6 + Math.random() * 5 });
+    var t0 = performance.now();
+    (function f(now) { ctx.clearRect(0, 0, W, H); var done = now - t0 > 2600;
+      ps.forEach(function (p) { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -2, p.w, 4); ctx.restore(); });
+      if (!done) requestAnimationFrame(f); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; } })(t0);
+  }
+
+
+  var ARTEN = ["Taschengeld", "Geschenk", "Kleiner Job", "Pfand", "Sonstiges", "Ausgabe"];
+  var art = "Taschengeld";
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function monday() { var d = new Date(); d = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return isoOf(d); }
+  function blank() { return { v: 1, app: APP, example: false, name: "", step: 0.1, start: monday(), weeks: [], book: [], wishes: [] }; }
+  function example() { var s = blank(); s.example = true; s.name = "Mia"; s.start = "2027-01-04"; s.weeks = [1, 2, 3, 4];
+    s.book = [{ id: uid(), d: "2027-01-02", a: "Taschengeld", b: 5, n: "Januar, Woche 1" }, { id: uid(), d: "2027-01-06", a: "Geschenk", b: 20, n: "Von Oma" },
+      { id: uid(), d: "2027-01-09", a: "Taschengeld", b: 5, n: "" }, { id: uid(), d: "2027-01-13", a: "Kleiner Job", b: 4, n: "Auto gewaschen" },
+      { id: uid(), d: "2027-01-16", a: "Taschengeld", b: 5, n: "" }, { id: uid(), d: "2027-01-19", a: "Ausgabe", b: 3.5, n: "Comic" },
+      { id: uid(), d: "2027-01-23", a: "Taschengeld", b: 5, n: "" }, { id: uid(), d: "2027-01-27", a: "Pfand", b: 2.25, n: "Flaschen weggebracht" }];
+    s.wishes = [{ id: uid(), n: "Fahrrad-Klingel und Licht", p: 25 }, { id: uid(), n: "Lego-Set", p: 60 }, { id: uid(), n: "Fußballschuhe", p: 45 }]; return s; }
+  function fix(s) { var b = blank(); for (var k in b) if (!(k in s)) s[k] = b[k]; ["weeks", "book", "wishes"].forEach(function (k) { if (!Array.isArray(s[k])) s[k] = []; }); return s; }
+  function clearExample(s) { var b = blank(); b.name = ""; return b; }
+  function wAmt(n) { return r2(n * (+state.step || 0.1)); }
+  function sums() { var B = 0, A = 0; state.book.forEach(function (e) { if (e.a === "Ausgabe") { B -= e.b; A += e.b; } else B += e.b; });
+    var C = state.weeks.reduce(function (t, n) { return t + wAmt(n); }, 0); return { B: r2(B), A: r2(A), C: r2(C), T: r2(B + C) }; }
+  function curWeek() { var s = parseIso(state.start); if (!s) return 0; var k = Math.floor((todayD() - s) / 864e5 / 7) + 1; return k >= 1 && k <= 52 ? k : 0; }
+  // ---------- Freischaltcode ----------
+  var LOCK = "tabellenheld-kinder-frei", H = 4109457247;
+  function djb(t) { var x = 5381; for (var i = 0; i < t.length; i++) x = ((Math.imul(x, 33) >>> 0) ^ t.charCodeAt(i)) >>> 0; return x; }
+  function norm(t) { return String(t || "").toUpperCase().replace(/[^A-Z0-9ÄÖÜ]/g, ""); }
+  function unlocked() { try { return localStorage.getItem(LOCK) === "1"; } catch (e) { return false; } }
+  if (!unlocked()) $("lock").hidden = false;
+  $("lockForm").addEventListener("submit", function (e) { e.preventDefault();
+    if (djb(norm($("lockIn").value)) === H) { try { localStorage.setItem(LOCK, "1"); } catch (er) {} $("lock").hidden = true; toast("Freigeschaltet. Viel Spaß beim Sparen!"); }
+    else { $("lockErr").textContent = "Der Code passt nicht. Schau im Startblatt der Excel-Datei nach."; } });
+  // ---------- Darstellung ----------
+  var lastWish = null;
+  function render() {
+    var s = sums(), nm = (state.name || "").trim();
+    $("sHead").textContent = nm ? nm + "s Sparschwein" : "Sparschwein";
+    $("sTot").textContent = eur(s.T);
+    var W = state.wishes, sumP = W.reduce(function (t, w) { return t + w.p; }, 0), rest = s.T, next = null, nextMiss = 0, done = 0;
+    W.forEach(function (w) { var got = Math.max(0, Math.min(w.p, rest)); rest -= got; w._g = got; if (got >= w.p - .005) done++; else if (!next) { next = w; nextMiss = r2(w.p - got); } });
+    var p = sumP > 0 ? Math.max(0, Math.min(1, s.T / sumP)) : 0;
+    $("pigFill").setAttribute("y", String(104 - 76 * p)); $("pigFill").setAttribute("height", String(76 * p)); $("pigPct").textContent = Math.round(p * 100) + " %";
+    $("sSub").textContent = sumP > 0 ? "von " + eur(sumP, 0) + " für alle Wünsche" : "Trag unter »Wünsche« ein, wofür du sparst.";
+    $("sNext").textContent = next ? "Nächster Wunsch: " + next.n + " · fehlt noch " + eur(nextMiss) : (W.length ? "Alle Wünsche geschafft. Stark!" : "Noch kein Wunsch eingetragen.");
+    var st = state.weeks.filter(function (n) { return n % 4 === 0; }).length, sb = $("sStick"); sb.innerHTML = "";
+    for (var i = 1; i <= 13; i++) sb.appendChild(h("i", i <= st ? "on" : "", "★"));
+    $("sStickSub").textContent = st + " von 13 · alle 4 Wochen gibt es einen Sticker";
+    $("stB").textContent = eur(s.B); $("stC").textContent = eur(s.C); $("stA").textContent = eur(s.A);
+    renderBook(s); renderWeeks(s); renderWishes(s);
+    if (lastWish != null && done > lastWish && !state.example) { confetti(["#2C6E9B", "#F4A04A", "#FFC9B8", "#ffffff"]); toast("Wunsch voll! Du kannst ihn dir kaufen."); }
+    lastWish = done;
+  }
+  function renderBook(s) { var c = $("bArt"); c.innerHTML = "";
+    ARTEN.forEach(function (a) { var b = h("button", "chip", a === "Ausgabe" ? "Ausgabe (raus)" : a); b.type = "button"; b.setAttribute("aria-pressed", a === art ? "true" : "false");
+      b.addEventListener("click", function () { art = a; renderBook(sums()); }); c.appendChild(b); });
+    $("bSub").textContent = "Stand: " + eur(s.B) + (state.book.length ? " · " + state.book.length + " Einträge" : "");
+    var L = $("bList"); L.innerHTML = ""; if (!state.book.length) L.appendChild(h("p", "empty", "Noch nichts eingetragen."));
+    state.book.slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }).forEach(function (e) { var r = h("div", "entry"), w = h("div", "w");
+      w.appendChild(h("b", null, e.a)); w.appendChild(h("small", null, fmt(parseIso(e.d)) + (e.n ? " · " + e.n : ""))); r.appendChild(w);
+      r.appendChild(h("span", "a " + (e.a === "Ausgabe" ? "out" : "in"), (e.a === "Ausgabe" ? "− " : "+ ") + eur(e.b)));
+      var x = h("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "Eintrag löschen");
+      x.addEventListener("click", function () { state.book = state.book.filter(function (y) { return y !== e; }); touch(); toast("Gelöscht"); }); r.appendChild(x); L.appendChild(r); }); }
+  function renderWeeks(s) { var g = $("wGrid"); g.innerHTML = ""; var cw = curWeek(), st = parseIso(state.start);
+    for (var n = 1; n <= 52; n++) (function (n) { var on = state.weeks.indexOf(n) >= 0, b = h("button", "wk" + (on ? " on" : "") + (n === cw ? " now" : ""));
+      b.type = "button"; var d = st ? new Date(st.getFullYear(), st.getMonth(), st.getDate() + (n - 1) * 7) : null;
+      b.appendChild(h("small", null, "Woche " + n + (n % 4 === 0 ? " ★" : ""))); b.appendChild(h("b", null, eur(wAmt(n))));
+      b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", "Woche " + n + (d ? ", ab " + fmt(d) : "") + ", " + eur(wAmt(n)));
+      b.addEventListener("click", function () { var i = state.weeks.indexOf(n); if (i >= 0) state.weeks.splice(i, 1); else { state.weeks.push(n); toast("Woche " + n + " geschafft: " + eur(wAmt(n)) + (n % 4 === 0 ? " · neuer Sticker ★" : "")); } touch(); });
+      g.appendChild(b); })(n);
+    $("wN").textContent = state.weeks.length + " / 52"; $("wS").textContent = eur(s.C); $("wZ").textContent = eur(r2(1378 * (+state.step || 0.1)), 0);
+    var c = $("wStep"); c.innerHTML = ""; [0.1, 0.2, 0.5, 1].forEach(function (v) { var b = h("button", "chip", eur(v)); b.type = "button";
+      b.setAttribute("aria-pressed", Math.abs(v - state.step) < .001 ? "true" : "false"); b.addEventListener("click", function () { state.step = v; touch(); }); c.appendChild(b); }); }
+  function renderWishes(s) { var L = $("uList"); L.innerHTML = ""; if (!state.wishes.length) L.appendChild(h("p", "empty", "Wofür sparst du? Trag unten deinen ersten Wunsch ein."));
+    state.wishes.forEach(function (w, i) { var ok = w._g >= w.p - .005, d = h("div", "wish" + (ok ? " done" : "")), t = h("div", "t");
+      t.appendChild(h("b", null, (i + 1) + ". " + w.n)); t.appendChild(h("span", null, eur(w.p, 0))); d.appendChild(t);
+      var bar = h("div", "bar"), f = h("i"); f.style.width = (w.p > 0 ? Math.min(100, w._g / w.p * 100) : 0) + "%"; bar.appendChild(f); d.appendChild(bar);
+      d.appendChild(h("small", null, ok ? "Geschafft! Du kannst ihn dir kaufen." : eur(w._g) + " zusammen · fehlt noch " + eur(r2(w.p - w._g))));
+      var ac = h("div", "acts"), up = h("button", null, "↑ nach oben"), buy = h("button", null, "Gekauft"), del = h("button", null, "Löschen");
+      [up, buy, del].forEach(function (b) { b.type = "button"; }); if (i > 0) ac.appendChild(up); if (ok) ac.appendChild(buy); ac.appendChild(del);
+      up.addEventListener("click", function () { state.wishes.splice(i, 1); state.wishes.unshift(w); touch(); });
+      buy.addEventListener("click", function () { state.book.push({ id: uid(), d: isoOf(todayD()), a: "Ausgabe", b: w.p, n: w.n }); state.wishes = state.wishes.filter(function (x) { return x !== w; }); touch(); toast("Viel Spaß mit " + w.n + "!"); });
+      del.addEventListener("click", function () { state.wishes = state.wishes.filter(function (x) { return x !== w; }); touch(); toast("Gelöscht"); });
+      d.appendChild(ac); L.appendChild(d); }); }
+  $("bForm").addEventListener("submit", function (e) { e.preventDefault(); var v = num($("bBet").value);
+    if (!(v > 0)) { $("bBet").focus(); toast("Wie viel Geld?"); return; }
+    state.book.push({ id: uid(), d: isoOf(todayD()), a: art, b: r2(v), n: $("bNote").value.trim() }); $("bBet").value = ""; $("bNote").value = ""; touch();
+    toast(art === "Ausgabe" ? "Ausgabe eingetragen" : "+ " + eur(v) + " im Sparschwein"); });
+  $("uForm").addEventListener("submit", function (e) { e.preventDefault(); var n = $("uN").value.trim(), p = num($("uP").value);
+    if (!n) { $("uN").focus(); toast("Was wünschst du dir?"); return; } if (!(p > 0)) { $("uP").focus(); toast("Was kostet es?"); return; }
+    state.wishes.push({ id: uid(), n: n, p: r2(p) }); $("uN").value = ""; $("uP").value = ""; touch(); toast("Wunsch eingetragen"); });
+  function start() { if (!state.name && !state.example) { var n = prompt("Wie heißt du?", ""); if (n && n.trim()) { state.name = n.trim().slice(0, 20); touch(); } } }
+
+  $("mNameBtn").addEventListener("click", function () { state.name = $("mName").value.trim().slice(0, 20); touch(); toast("Gespeichert"); });
+  onShow.mehr = function () { $("mName").value = state.name || ""; };
+
+
+  /* ---------- Laden, Sichern, Löschen (gemeinsam) ---------- */
+  try { var raw = localStorage.getItem(KEY); if (raw) { var s0 = JSON.parse(raw); if (s0 && s0.v === 1 && s0.app === APP) state = fix(s0); } } catch (e) {}
+  if (!state) state = example();
+  tabs.forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-tab")); }); });
+  document.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-go")); }); });
+  document.querySelectorAll("[data-clear-example]").forEach(function (b) { b.addEventListener("click", function () { state = clearExample(state); state.example = false; touch(); toast("Beispiele gelöscht. Jetzt gehört die App euch."); }); });
+  $("resetBtn").addEventListener("click", function () { $("resetConfirm").classList.add("on"); $("resetBtn").hidden = true; });
+  $("resetNo").addEventListener("click", function () { $("resetConfirm").classList.remove("on"); $("resetBtn").hidden = false; });
+  $("resetYes").addEventListener("click", function () { state = blank(); touch(); $("resetConfirm").classList.remove("on"); $("resetBtn").hidden = false; toast("Alles gelöscht."); });
+  $("exportBtn").addEventListener("click", function () { THS.sichern(JSON.stringify(state, null, 1), toast); });
+  $("importBtn").addEventListener("click", function () { $("importFile").click(); });
+  $("importFile").addEventListener("change", function (e) { var f = e.target.files && e.target.files[0]; if (!f) return; var rd = new FileReader();
+    rd.onload = function () { try { var s = JSON.parse(rd.result); if (!s || s.v !== 1 || s.app !== APP) throw 0; s.example = false; state = fix(s); touch(); toast("Sicherung geladen"); }
+      catch (err) { toast("Diese Datei ist keine Sicherung dieser App."); } e.target.value = ""; };
+    rd.readAsText(f); });
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; $("installBtn").hidden = false; });
+  $("installBtn").addEventListener("click", function () { if (!deferred) return; deferred.prompt(); deferred = null; $("installBtn").hidden = true; });
+  function renderAll() { document.querySelectorAll("[data-ex]").forEach(function (x) { x.hidden = !state.example; }); }
+  var _render = render; render = function () { renderAll(); _render(); };
+  render();
+  var hash = (location.hash || "").slice(1); if (document.getElementById("v-" + hash)) go(hash, false);
+  if (typeof start === "function") start();
+  if ("serviceWorker" in navigator && location.protocol === "https:") { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }
+})();
+
+</script>
+</body>
+</html>

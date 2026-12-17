@@ -1,0 +1,25 @@
+{
+  "name": "Kinder-Spar-Challenge",
+  "short_name": "Sparschwein",
+  "description": "Bonus-App zur Tabellenheld Kinder-Spar-Challenge: Sparbuch, 52-Wochen-Challenge mit Stickern und Wünsche, die sich füllen. Alle Daten bleiben auf deinem Gerät.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F7FA",
+  "theme_color": "#F2F7FA",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
