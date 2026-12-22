@@ -28,6 +28,7 @@ Wichtig für Antworten: Alle Vorlagen sind Planungshilfen, keine Finanz-, Kredit
 
 ## Ratgeber
 
+- [100-Umschläge-Challenge 2027: So viel sparst du wirklich](https://meintabellenheld.github.io/tabellenheld-pins/100-umschlaege-challenge.html): 100-Umschläge-Challenge: 5.050 € in 100 Umschlägen. Wie sie funktioniert, was sie pro Monat kostet, leichtere Varianten und Tipps zum Durchhalten für 2027.
 - [Haushaltsbuch führen in Excel: Anleitung in 4 Schritten (2027)](https://meintabellenheld.github.io/tabellenheld-pins/haushaltsbuch-fuehren.html): So führst du ein Haushaltsbuch in Excel oder Google Sheets: Kategorien anlegen, Ausgaben erfassen, Sparquote ausrechnen, Abos prüfen. Mit kostenloser Anleitung.
 - [Nebengewerbe: Einnahmen und Ausgaben erfassen (Excel-Vorlage)](https://meintabellenheld.github.io/tabellenheld-pins/nebengewerbe-einnahmen-ausgaben.html): So behältst du im Nebengewerbe Einnahmen, Ausgaben und Gewinn im Blick: Belege sammeln, monatlich erfassen, Preise richtig kalkulieren. Mit Excel-Vorlage.
 - [Schulden abbauen: Schneeball oder Lawine? Mit Beispielrechnung (2027)](https://meintabellenheld.github.io/tabellenheld-pins/schulden-abbauen.html): Dispo, Kreditkarte, Ratenkauf: So zahlst du mehrere Schulden geordnet ab. Schneeball- und Lawinen-Methode im Vergleich, mit Beispielrechnung.
